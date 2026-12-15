@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="system">
+<head>
+  <!-- ========================================================================
+       AUTOMATIC EXPENSE TRACKER BY SUBIN KHULLAR
+       File: privacy.html
+       Purpose: Dedicated Privacy Center, Permissions Dashboard, and
+                Transparency Center. Provides live IndexedDB vault metrics,
+                on-device permission controls, consent revocation, data export,
+                backup/restore, and full local wipe controls.
+       (C) Copyright 2026 Subin Khullar. All rights reserved.
+       ==================================================================== -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+
+  <title>Privacy &amp; Transparency Center — AUTOMATIC EXPENSE TRACKER BY SUBIN KHULLAR</title>
+  <meta name="description" content="100% on-device privacy center, permissions dashboard, and transparency audit for Automatic Expense Tracker by Subin Khullar." />
+  <meta name="author" content="Subin Khullar" />
+  <meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#2563eb" media="(prefers-color-scheme: light)" />
+
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%232563eb'/%3E%3Cstop offset='100%25' stop-color='%230ea5e9'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M18 22h28a4 4 0 0 1 4 4v16a4 4 0 0 1-4 4H18a4 4 0 0 1-4-4V26a4 4 0 0 1 4-4zm22 10a3 3 0 1 0 0 6 3 3 0 0 0 0-6z' fill='%23ffffff'/%3E%3Cpath d='M20 18h22v4H20z' fill='%23bfdbfe'/%3E%3C/svg%3E" />
+
+  <!-- Shared Design System & Privacy Controller -->
+  <link rel="stylesheet" href="styles.css" />
+  <script src="db.js" defer></script>
+  <script src="privacy.js" defer></script>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <!-- Local PIN Lock Overlay -->
+  <div id="pin-lock-overlay" class="pin-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="pin-lock-title">
+    <div class="pin-card glass-card">
+      <div class="pin-brand-icon" aria-hidden="true">🔒</div>
+      <h2 id="pin-lock-title">App Locked</h2>
+      <p class="text-muted">AUTOMATIC EXPENSE TRACKER BY SUBIN KHULLAR</p>
+      <p class="pin-subtitle">Enter your local passcode to access Privacy &amp; Permissions.</p>
+      <input type="password" id="pin-unlock-input" class="form-control pin-input" inputmode="numeric" maxlength="8" placeholder="Enter PIN" aria-label="Enter PIN passcode" autocomplete="off" />
+      <p id="pin-error-msg" class="form-error hidden" role="alert">Incorrect PIN. Please try again.</p>
+      <button type="button" id="btn-pin-unlock" class="btn btn-primary btn-block">Unlock Vault</button>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <div id="sidebar-backdrop" class="sidebar-backdrop hidden" aria-hidden="true"></div>
+
+    <!-- Shared Navigation Sidebar -->
+    <aside id="app-sidebar" class="sidebar" aria-label="Primary navigation">
+      <div class="sidebar-brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 40 40" width="36" height="36" fill="none">
+            <rect width="40" height="40" rx="12" fill="url(#brandGradPrivacy)" />
+            <path d="M11 15h18a2.5 2.5 0 0 1 2.5 2.5v10A2.5 2.5 0 0 1 29 30H11a2.5 2.5 0 0 1-2.5-2.5v-10A2.5 2.5 0 0 1 11 15zm13.5 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4z" fill="#fff"/>
+            <path d="M12.5 11.5h14V14h-14z" fill="#bfdbfe"/>
+            <defs>
+              <linearGradient id="brandGradPrivacy" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#2563eb"/>
+                <stop offset="1" stop-color="#0ea5e9"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">AUTOMATIC EXPENSE TRACKER</span>
+          <span class="brand-subtitle">BY SUBIN KHULLAR</span>
+        </div>
+        <button type="button" id="sidebar-close-btn" class="icon-btn mobile-only" aria-label="Close navigation menu">✕</button>
+      </div>
+
+      <a href="profile.html" class="sidebar-profile-card">
+        <img id="sidebar-user-avatar" class="avatar-sm" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%232563eb'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-family='system-ui,sans-serif' font-size='26' font-weight='700' fill='%23ffffff'%3ESK%3C/text%3E%3C/svg%3E" alt="User profile photo" />
+        <div class="sidebar-profile-info">
+          <span id="sidebar-user-name" class="profile-name">Subin Khullar</span>
+          <span class="profile-status"><span class="status-dot online"></span> 100% Offline Vault</span>
+        </div>
+      </a>
+
+      <nav class="sidebar-nav" aria-label="Application pages">
+        <div class="nav-group">
+          <span class="nav-group-label">Workspace</span>
+          <a href="index.html" class="nav-item">
+            <span class="nav-icon" aria-hidden="true">📊</span>
+            <span class="nav-label">Back to Dashboard</span>
+          </a>
+          <a href="index.html#live-sms" class="nav-item">
+            <span class="nav-icon" aria-hidden="true">📩</span>
+            <span class="nav-label">Live SMS &amp; Import</span>
+          </a>
+          <a href="index.html#settings" class="nav-item">
+            <span class="nav-icon" aria-hidden="true">⚙️</span>
+            <span class="nav-label">Settings &amp; Backup</span>
+          </a>
+        </div>
+
+        <div class="nav-group">
+          <span class="nav-group-label">Identity &amp; Trust</span>
+          <a href="profile.html" class="nav-item">
+            <span class="nav-icon" aria-hidden="true">👤</span>
+            <span class="nav-label">User Profile</span>
+          </a>
+          <a href="privacy.html" class="nav-item active" aria-current="page">
+            <span class="nav-icon" aria-hidden="true">🛡️</span>
+            <span class="nav-label">Privacy &amp; Permissions</span>
+          </a>
+          <a href="help.html" class="nav-item">
+            <span class="nav-icon" aria-hidden="true">❓</span>
+            <span class="nav-label">Help Center</span>
+          </a>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer-badge">
+        <span class="badge badge-success-soft">🔒 Zero Cloud • Zero Telemetry</span>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="workspace">
+      <header class="top-bar" role="banner">
+        <div class="top-bar-left">
+          <button type="button" id="sidebar-toggle" class="icon-btn" aria-label="Toggle navigation menu">☰</button>
+          <div class="view-heading">
+            <h1>Privacy, Permissions &amp; Transparency</h1>
+            <span class="view-subtitle">Complete visibility and ownership over your on-device financial vault</span>
+          </div>
+        </div>
+        <div class="top-bar-right">
+          <button type="button" id="btn-theme-toggle" class="icon-btn" title="Switch Theme" aria-label="Toggle color theme">🌓</button>
+          <a href="index.html" class="btn btn-primary btn-sm">← Dashboard</a>
+        </div>
+      </header>
+
+      <main id="main-content" class="main-content" tabindex="-1">
+
+        <!-- ==================================================================
+             SECTION 1: PRIVACY CENTER HERO & GUARANTEE STATEMENT
+             ============================================================== -->
+        <section class="hero-welcome-card glass-card" aria-labelledby="privacy-statement-heading">
+          <div class="hero-welcome-left">
+            <span class="badge badge-success-soft">🛡️ 100% Privacy-First Architecture</span>
+            <h2 id="privacy-statement-heading" class="greeting-title">Your financial data never leaves your device.</h2>
+            <p class="greeting-subtitle">
+              No servers. No cloud sync. No analytics tracking. No advertisements. No telemetry. No third-party access.
+              Every transaction, account balance, budget, profile photo, and SMS extraction runs strictly inside your local browser or native container vault.
+            </p>
+            <div class="hero-actions">
+              <button type="button" id="btn-priv-export-json" class="btn btn-primary">📤 Export Data (JSON)</button>
+              <button type="button" id="btn-priv-backup" class="btn btn-secondary">💾 Backup Data</button>
+              <button type="button" id="btn-priv-delete-all" class="btn btn-danger">🗑️ Delete All Data</button>
+            </div>
+          </div>
+          <div class="hero-welcome-right">
+            <div class="mini-stat-pill">
+              <span class="mini-stat-label">Vault Storage Used</span>
+              <strong id="priv-storage-used">Calculating...</strong>
+            </div>
+          </div>
+        </section>
+
+        <!-- Privacy Center Live Vault Metrics -->
+        <section aria-label="Local Vault Metrics">
+          <div class="kpi-grid kpi-grid-5">
+            <article class="kpi-card glass-card">
+              <span class="kpi-label">Storage Used</span>
+              <div class="kpi-value" id="priv-storage-kpi">0 KB</div>
+              <span class="kpi-meta" id="priv-storage-quota">IndexedDB Local Quota</span>
+            </article>
+            <article class="kpi-card glass-card">
+              <span class="kpi-label">Transactions</span>
+              <div class="kpi-value" id="priv-tx-count">0</div>
+              <span class="kpi-meta">Stored locally</span>
+            </article>
+            <article class="kpi-card glass-card">
+              <span class="kpi-label">Accounts</span>
+              <div class="kpi-value" id="priv-acc-count">0</div>
+              <span class="kpi-meta">Bank, Card, Cash &amp; Wallet</span>
+            </article>
+            <article class="kpi-card glass-card">
+              <span class="kpi-label">Categories</span>
+              <div class="kpi-value" id="priv-cat-count">0</div>
+              <span class="kpi-meta">Default &amp; custom rules</span>
+            </article>
+            <article class="kpi-card glass-card">
+              <span class="kpi-label">Last Backup Date</span>
+              <div class="kpi-value text-base" id="priv-last-backup">Never</div>
+              <span class="kpi-meta">Local JSON snapshot</span>
+            </article>
+          </div>
+        </section>
+
+        <!-- Restore From Backup Quick Card -->
+        <article class="card glass-card">
+          <div class="card-header">
+            <div>
+              <h3>Restore Data From Local Backup</h3>
+              <p class="card-subtitle">Validate version metadata and restore your entire IndexedDB vault offline</p>
+            </div>
+          </div>
+          <div class="inline-form">
+            <input type="file" id="priv-restore-file" class="form-control" accept=".json" aria-label="Select JSON backup file to restore" />
+            <button type="button" id="btn-priv-restore" class="btn btn-primary">Restore Data</button>
+          </div>
+        </article>
+
+        <!-- ==================================================================
+             SECTION 2: PERMISSIONS DASHBOARD
+             ============================================================== -->
+        <section class="card glass-card" aria-labelledby="permissions-heading">
+          <div class="card-header">
+            <div>
+              <h2 id="permissions-heading">Permissions Dashboard</h2>
+              <p class="card-subtitle">
+                Inspect and manage device capabilities across Browser, PWA, Android WebView, Capacitor, Cordova, and TWA environments.
+              </p>
+            </div>
+            <button type="button" id="btn-refresh-permissions" class="btn btn-outline btn-sm">↻ Refresh Status</button>
+          </div>
+
+          <div id="permissions-grid" class="cards-grid-3">
+            <!-- Permission 1: SMS Access -->
+            <article class="sub-panel permission-card" data-perm="sms">
+              <div class="perm-header">
+                <div class="perm-title-row">
+                  <span class="perm-icon" aria-hidden="true">📩</span>
+                  <h3>SMS Access</h3>
+                </div>
+                <span id="perm-status-sms" class="badge badge-warning-soft">Pending</span>
+              </div>
+              <p class="text-sm text-muted">
+                Used only for identifying financial transactions and updating budgets and account balances. No data leaves your device.
+              </p>
+              <div class="perm-actions">
+                <button type="button" id="btn-perm-sms-grant" class="btn btn-primary btn-sm">Manage Consent</button>
+                <button type="button" id="btn-perm-sms-revoke" class="btn btn-ghost btn-sm text-danger hidden">Revoke Consent</button>
+              </div>
+            </article>
+
+            <!-- Permission 2: Notification Access -->
+            <article class="sub-panel permission-card" data-perm="notifications">
+              <div class="perm-header">
+                <div class="perm-title-row">
+                  <span class="perm-icon" aria-hidden="true">🔔</span>
+                  <h3>Notification Access</h3>
+                </div>
+                <span id="perm-status-notifications" class="badge badge-neutral">Pending</span>
+              </div>
+              <p class="text-sm text-muted">
+                Used locally for budget alerts, upcoming subscription renewal reminders, and optional native payment notification parsing.
+              </p>
+              <div class="perm-actions">
+                <button type="button" id="btn-perm-notifications" class="btn btn-outline btn-sm">Request / Check</button>
+              </div>
+            </article>
+
+            <!-- Permission 3: Storage Access -->
+            <article class="sub-panel permission-card" data-perm="storage">
+              <div class="perm-header">
+                <div class="perm-title-row">
+                  <span class="perm-icon" aria-hidden="true">💾</span>
+                  <h3>Storage Access</h3>
+                </div>
+                <span id="perm-status-storage" class="badge badge-success-soft">Granted</span>
+              </div>
+              <p class="text-sm text-muted">
+                Used to store your transactions, accounts, budgets, and profile photo inside persistent local IndexedDB storage.
+              </p>
+              <div class="perm-actions">
+                <button type="button" id="btn-perm-storage" class="btn btn-outline btn-sm">Enable Persistent Storage</button>
+              </div>
+            </article>
+
+            <!-- Permission 4: File Access -->
+            <article class="sub-panel permission-card" data-perm="files">
+              <div class="perm-header">
+                <div class="perm-title-row">
+                  <span class="perm-icon" aria-hidden="true">📂</span>
+                  <h3>File Access</h3>
+                </div>
+                <span id="perm-status-files" class="badge badge-success-soft">Granted</span>
+              </div>
+              <p class="text-sm text-muted">
+                User-initiated access only when importing CSV, JSON, XML SMS backups, statements, or saving PDF reports and JSON backups.
+              </p>
+              <div class="perm-actions">
+                <a href="index.html#live-sms" class="btn btn-outline btn-sm">Open Import Wizard</a>
+              </div>
+            </article>
+
+            <!-- Permission 5: Camera Access -->
+            <article class="sub-panel permission-card" data-perm="camera">
+              <div class="perm-header">
+                <div class="perm-title-row">
+                  <span class="perm-icon" aria-hidden="true">📷</span>
+                  <h3>Camera Access</h3>
+                </div>
+                <span id="perm-status-camera" class="badge badge-neutral">Pending</span>
+              </div>
+              <p class="text-sm text-muted">
+                Optional future receipt scanning / OCR document capture processed strictly on-device. Never accessed in the background.
+              </p>
+              <div class="perm-actions">
+                <button type="button" id="btn-perm-camera" class="btn btn-outline btn-sm">Check Camera API</button>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- ==================================================================
+             SECTION 3: TRANSPARENCY CENTER
+             ============================================================== -->
+        <section class="card glass-card" aria-labelledby="transparency-heading">
+          <div class="card-header">
+            <div>
+              <h2 id="transparency-heading">Transparency Center</h2>
+              <p class="card-subtitle">Real-time local audit trail of automated processing &amp; zero-network guarantees</p>
+            </div>
+            <span class="badge badge-primary-soft">Verified Local Audit</span>
+          </div>
+
+          <div class="live-sms-metrics-grid">
+            <div class="sms-metric">
+              <span class="sms-metric-label">SMS Messages Processed</span>
+              <strong id="trans-sms-processed">0</strong>
+            </div>
+            <div class="sms-metric">
+              <span class="sms-metric-label">Transactions Extracted</span>
+              <strong id="trans-tx-extracted">0</strong>
+            </div>
+            <div class="sms-metric">
+              <span class="sms-metric-label">Categories Assigned</span>
+              <strong id="trans-cats-assigned">0</strong>
+            </div>
+            <div class="sms-metric">
+              <span class="sms-metric-label">Accounts Detected</span>
+              <strong id="trans-accounts-detected">0</strong>
+            </div>
+            <div class="sms-metric">
+              <span class="sms-metric-label">Last SMS Scan</span>
+              <strong id="trans-last-sms-scan">Never</strong>
+            </div>
+            <div class="sms-metric">
+              <span class="sms-metric-label">Last Import</span>
+              <strong id="trans-last-import">Never</strong>
+            </div>
+            <div class="sms-metric">
+              <span class="sms-metric-label">Last Backup</span>
+              <strong id="trans-last-backup">Never</strong>
+            </div>
+            <div class="sms-metric">
+              <span class="sms-metric-label">Storage Used</span>
+              <strong id="trans-storage-used">0 KB</strong>
+            </div>
+          </div>
+
+          <div class="privacy-guarantee-box mt-md">
+            <h4>Privacy Summary</h4>
+            <ul>
+              <li>This application does not upload your financial information.</li>
+              <li>This application does not share your SMS messages.</li>
+              <li>This application does not track your activity.</li>
+              <li>This application does not contain advertisements.</li>
+              <li>This application does not use analytics systems.</li>
+              <li>This application processes your data locally on your device.</li>
+            </ul>
+          </div>
+        </section>
+
+      </main>
+
+      <!-- Global Branding & Copyright Footer -->
+      <footer id="app-footer" class="app-footer" role="contentinfo">
+        <div class="footer-content">
+          <div class="footer-brand">
+            <strong>AUTOMATIC EXPENSE TRACKER BY SUBIN KHULLAR</strong>
+            <span> • Privacy Center &amp; Transparency Audit</span>
+          </div>
+          <div class="footer-links">
+            <a href="index.html">Dashboard</a>
+            <a href="profile.html">User Profile</a>
+            <a href="help.html">Help Center</a>
+          </div>
+          <div class="footer-copyright">
+            (C) Copyright 2026 Subin Khullar. All rights reserved.
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Privacy-First SMS Permission Consent Modal -->
+  <div id="modal-sms-consent" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-consent-title">
+    <div class="modal-dialog glass-card">
+      <div class="modal-header">
+        <h3 id="modal-consent-title">🛡️ Your Financial Data Stays On Your Device</h3>
+        <button type="button" class="icon-btn modal-close" data-close-modal="modal-sms-consent" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body form-stack">
+        <p>
+          This application can process bank transaction SMS messages locally on your device to:
+        </p>
+        <ul class="consent-list">
+          <li>Track expenses</li>
+          <li>Track income</li>
+          <li>Track account balances</li>
+          <li>Update budgets</li>
+          <li>Generate analytics</li>
+          <li>Generate insights</li>
+        </ul>
+        <div class="privacy-guarantee-box">
+          <p><strong>Your SMS data never leaves your device.</strong></p>
+          <ul>
+            <li>No SMS content is uploaded.</li>
+            <li>No cloud services are used.</li>
+            <li>No advertising systems are used.</li>
+            <li>No analytics systems are used.</li>
+            <li>No financial data is shared with any person or organization.</li>
+            <li>All processing happens entirely on your device.</li>
+          </ul>
+        </div>
+        <div class="modal-footer">
+          <button type="button" id="btn-consent-decline" class="btn btn-outline">Decline</button>
+          <button type="button" id="btn-consent-accept" class="btn btn-primary">Accept</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./service-worker.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
