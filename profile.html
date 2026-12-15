@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="system">
+<head>
+  <!-- ========================================================================
+       AUTOMATIC EXPENSE TRACKER BY SUBIN KHULLAR
+       File: profile.html
+       Purpose: Dedicated User Profile & Dashboard Personalization Page.
+                Stores profile metadata and uploaded photo 100% locally
+                inside IndexedDB with zero cloud or server transmission.
+       (C) Copyright 2026 Subin Khullar. All rights reserved.
+       ==================================================================== -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+
+  <title>User Profile — AUTOMATIC EXPENSE TRACKER BY SUBIN KHULLAR</title>
+  <meta name="description" content="Manage your local user profile, profile photo, currency, financial year, and theme preferences offline in IndexedDB." />
+  <meta name="author" content="Subin Khullar" />
+  <meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#2563eb" media="(prefers-color-scheme: light)" />
+
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%232563eb'/%3E%3Cstop offset='100%25' stop-color='%230ea5e9'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M18 22h28a4 4 0 0 1 4 4v16a4 4 0 0 1-4 4H18a4 4 0 0 1-4-4V26a4 4 0 0 1 4-4zm22 10a3 3 0 1 0 0 6 3 3 0 0 0 0-6z' fill='%23ffffff'/%3E%3Cpath d='M20 18h22v4H20z' fill='%23bfdbfe'/%3E%3C/svg%3E" />
+
+  <!-- Shared Design System & Modular Scripts -->
+  <link rel="stylesheet" href="styles.css" />
+  <script src="db.js" defer></script>
+  <script src="profile.js" defer></script>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <!-- Local PIN Lock Overlay (Consistent Security Across All Pages) -->
+  <div id="pin-lock-overlay" class="pin-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="pin-lock-title">
+    <div class="pin-card glass-card">
+      <div class="pin-brand-icon" aria-hidden="true">🔒</div>
+      <h2 id="pin-lock-title">App Locked</h2>
+      <p class="text-muted">AUTOMATIC EXPENSE TRACKER BY SUBIN KHULLAR</p>
+      <p class="pin-subtitle">Enter your local passcode to access your profile.</p>
+      <input type="password" id="pin-unlock-input" class="form-control pin-input" inputmode="numeric" maxlength="8" placeholder="Enter PIN" aria-label="Enter PIN passcode" autocomplete="off" />
+      <p id="pin-error-msg" class="form-error hidden" role="alert">Incorrect PIN. Please try again.</p>
+      <button type="button" id="btn-pin-unlock" class="btn btn-primary btn-block">Unlock Vault</button>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <div id="sidebar-backdrop" class="sidebar-backdrop hidden" aria-hidden="true"></div>
+
+    <!-- Shared Navigation Sidebar -->
+    <aside id="app-sidebar" class="sidebar" aria-label="Primary navigation">
+      <div class="sidebar-brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 40 40" width="36" height="36" fill="none">
+            <rect width="40" height="40" rx="12" fill="url(#brandGradProfile)" />
+            <path d="M11 15h18a2.5 2.5 0 0 1 2.5 2.5v10A2.5 2.5 0 0 1 29 30H11a2.5 2.5 0 0 1-2.5-2.5v-10A2.5 2.5 0 0 1 11 15zm13.5 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4z" fill="#fff"/>
+            <path d="M12.5 11.5h14V14h-14z" fill="#bfdbfe"/>
+            <defs>
+              <linearGradient id="brandGradProfile" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#2563eb"/>
+                <stop offset="1" stop-color="#0ea5e9"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">AUTOMATIC EXPENSE TRACKER</span>
+          <span class="brand-subtitle">BY SUBIN KHULLAR</span>
+        </div>
+        <button type="button" id="sidebar-close-btn" class="icon-btn mobile-only" aria-label="Close navigation menu">✕</button>
+      </div>
+
+      <a href="profile.html" class="sidebar-profile-card active" aria-current="page">
+        <img id="sidebar-user-avatar" class="avatar-sm" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%232563eb'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-family='system-ui,sans-serif' font-size='26' font-weight='700' fill='%23ffffff'%3ESK%3C/text%3E%3C/svg%3E" alt="User profile photo" />
+        <div class="sidebar-profile-info">
+          <span id="sidebar-user-name" class="profile-name">Subin Khullar</span>
+          <span class="profile-status"><span class="status-dot online"></span> 100% Offline Vault</span>
+        </div>
+      </a>
+
+      <nav class="sidebar-nav" aria-label="Application pages">
+        <div class="nav-group">
+          <span class="nav-group-label">Workspace</span>
+          <a href="index.html" class="nav-item">
+            <span class="nav-icon" aria-hidden="true">📊</span>
+            <span class="nav-label">Back to Dashboard</span>
+          </a>
+          <a href="index.html#transactions" class="nav-item">
+            <span class="nav-icon" aria-hidden="true">💳</span>
+            <span class="nav-label">Transactions</span>
+          </a>
+          <a href="index.html#reports" class="nav-item">
+            <span class="nav-icon" aria-hidden="true">📄</span>
+            <span class="nav-label">Reports &amp; PDF</span>
+          </a>
+          <a href="index.html#settings" class="nav-item">
+            <span class="nav-icon" aria-hidden="true">⚙️</span>
+            <span class="nav-label">Settings &amp; Backup</span>
+          </a>
+        </div>
+
+        <div class="nav-group">
+          <span class="nav-group-label">Identity &amp; Trust</span>
+          <a href="profile.html" class="nav-item active" aria-current="page">
+            <span class="nav-icon" aria-hidden="true">👤</span>
+            <span class="nav-label">User Profile</span>
+          </a>
+          <a href="privacy.html" class="nav-item">
+            <span class="nav-icon" aria-hidden="true">🛡️</span>
+            <span class="nav-label">Privacy &amp; Permissions</span>
+          </a>
+          <a href="help.html" class="nav-item">
+            <span class="nav-icon" aria-hidden="true">❓</span>
+            <span class="nav-label">Help Center</span>
+          </a>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer-badge">
+        <span class="badge badge-success-soft">🔒 Local-Only IndexedDB</span>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="workspace">
+      <header class="top-bar" role="banner">
+        <div class="top-bar-left">
+          <button type="button" id="sidebar-toggle" class="icon-btn" aria-label="Toggle navigation menu">☰</button>
+          <div class="view-heading">
+            <h1>User Profile</h1>
+            <span class="view-subtitle">Personalize your dashboard greeting, photo, currency, and financial year</span>
+          </div>
+        </div>
+        <div class="top-bar-right">
+          <button type="button" id="btn-theme-toggle" class="icon-btn" title="Switch Theme" aria-label="Toggle color theme">🌓</button>
+          <a href="index.html" class="btn btn-primary btn-sm">← Dashboard</a>
+        </div>
+      </header>
+
+      <main id="main-content" class="main-content" tabindex="-1">
+
+        <!-- Live Dashboard Personalization Greeting Preview -->
+        <section class="hero-welcome-card glass-card" aria-label="Dashboard Greeting Preview">
+          <div class="profile-hero-flex">
+            <img id="profile-hero-avatar" class="avatar-lg" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%232563eb'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-family='system-ui,sans-serif' font-size='26' font-weight='700' fill='%23ffffff'%3ESK%3C/text%3E%3C/svg%3E" alt="Profile avatar preview" />
+            <div>
+              <span class="badge badge-primary-soft">Live Dashboard Personalization Preview</span>
+              <h2 id="profile-greeting-title" class="greeting-title">Good Morning, Subin</h2>
+              <p id="profile-greeting-subtitle" class="greeting-subtitle">
+                Welcome back. Your finances are looking healthy today.
+              </p>
+            </div>
+          </div>
+          <div class="mini-stat-pill">
+            <span class="mini-stat-label">Storage Mode</span>
+            <strong>IndexedDB Only</strong>
+          </div>
+        </section>
+
+        <!-- Profile Stats Strip -->
+        <div id="profile-stats-summary" class="kpi-grid kpi-grid-4">
+          <article class="kpi-card glass-card">
+            <span class="kpi-label">Active Currency</span>
+            <div class="kpi-value" id="stat-profile-currency">INR (₹)</div>
+            <span class="kpi-meta">Applied across all charts &amp; PDFs</span>
+          </article>
+          <article class="kpi-card glass-card">
+            <span class="kpi-label">Financial Year Starts</span>
+            <div class="kpi-value" id="stat-profile-fy">April</div>
+            <span class="kpi-meta">Used for YTD &amp; yearly reports</span>
+          </article>
+          <article class="kpi-card glass-card">
+            <span class="kpi-label">Country / Locale</span>
+            <div class="kpi-value" id="stat-profile-country">India</div>
+            <span class="kpi-meta">Regional formatting ready</span>
+          </article>
+          <article class="kpi-card glass-card">
+            <span class="kpi-label">Local Transactions</span>
+            <div class="kpi-value" id="stat-profile-txcount">0</div>
+            <span class="kpi-meta">Stored privately on-device</span>
+          </article>
+        </div>
+
+        <div class="charts-grid-2">
+          <!-- Profile Photo Upload & Preview Card -->
+          <article class="card glass-card">
+            <div class="card-header">
+              <div>
+                <h3>Profile Photo</h3>
+                <p class="card-subtitle">Stored locally in IndexedDB and embedded in your exported PDF reports</p>
+              </div>
+              <span class="badge badge-success-soft">On-Device</span>
+            </div>
+
+            <div class="profile-photo-panel">
+              <div class="photo-preview-frame">
+                <img id="profile-photo-preview" class="avatar-xl" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%232563eb'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-family='system-ui,sans-serif' font-size='26' font-weight='700' fill='%23ffffff'%3ESK%3C/text%3E%3C/svg%3E" alt="Uploaded user profile photo preview" />
+              </div>
+
+              <div class="photo-upload-controls">
+                <label for="profile-photo-input" class="btn btn-primary">
+                  📷 Upload Profile Photo
+                </label>
+                <input type="file" id="profile-photo-input" class="sr-only" accept="image/png,image/jpeg,image/webp,image/gif" />
+                <button type="button" id="btn-remove-photo" class="btn btn-outline">Reset to Initials</button>
+                <p class="text-xs text-muted">
+                  Images are automatically resized locally on your canvas before saving to IndexedDB for fast offline performance. No image ever leaves your browser.
+                </p>
+              </div>
+            </div>
+          </article>
+
+          <!-- Editable User Profile Form -->
+          <article class="card glass-card">
+            <div class="card-header">
+              <div>
+                <h3>Personal &amp; Financial Preferences</h3>
+                <p class="card-subtitle">No login or account required — edit anytime</p>
+              </div>
+            </div>
+
+            <form id="profile-form" class="form-stack">
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="profile-full-name">Full Name</label>
+                  <input type="text" id="profile-full-name" class="form-control" required placeholder="e.g., Subin Khullar" />
+                </div>
+                <div class="form-group">
+                  <label for="profile-email">Email Address <span class="text-muted text-xs">(Optional)</span></label>
+                  <input type="email" id="profile-email" class="form-control" placeholder="optional@example.com" />
+                </div>
+              </div>
+
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="profile-currency">Preferred Currency</label>
+                  <select id="profile-currency" class="form-control">
+                    <option value="INR">INR (₹) — Indian Rupee</option>
+                    <option value="USD">USD ($) — US Dollar</option>
+                    <option value="EUR">EUR (€) — Euro</option>
+                    <option value="GBP">GBP (£) — British Pound</option>
+                    <option value="AED">AED (د.إ) — UAE Dirham</option>
+                    <option value="SGD">SGD (S$) — Singapore Dollar</option>
+                    <option value="CAD">CAD (C$) — Canadian Dollar</option>
+                    <option value="AUD">AUD (A$) — Australian Dollar</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="profile-country">Country</label>
+                  <input type="text" id="profile-country" class="form-control" placeholder="e.g., India" value="India" />
+                </div>
+              </div>
+
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="profile-fy-start">Financial Year Start Month</label>
+                  <select id="profile-fy-start" class="form-control">
+                    <option value="1">January</option>
+                    <option value="2">February</option>
+                    <option value="3">March</option>
+                    <option value="4" selected>April (India FY)</option>
+                    <option value="5">May</option>
+                    <option value="6">June</option>
+                    <option value="7">July</option>
+                    <option value="8">August</option>
+                    <option value="9">September</option>
+                    <option value="10">October</option>
+                    <option value="11">November</option>
+                    <option value="12">December</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="profile-theme">Theme Preference</label>
+                  <select id="profile-theme" class="form-control">
+                    <option value="system">System Theme (Auto)</option>
+                    <option value="light">Light Mode</option>
+                    <option value="dark">Dark Mode</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="profile-custom-tagline">Dashboard Personalization Subtitle</label>
+                <input type="text" id="profile-custom-tagline" class="form-control" placeholder="Welcome back. Your finances are looking healthy today." />
+              </div>
+
+              <div class="toolbar-actions">
+                <button type="submit" class="btn btn-primary">💾 Save Profile Locally</button>
+                <a href="index.html" class="btn btn-outline">Return to Dashboard</a>
+              </div>
+            </form>
+          </article>
+        </div>
+
+      </main>
+
+      <!-- Global Branding & Copyright Footer -->
+      <footer id="app-footer" class="app-footer" role="contentinfo">
+        <div class="footer-content">
+          <div class="footer-brand">
+            <strong>AUTOMATIC EXPENSE TRACKER BY SUBIN KHULLAR</strong>
+            <span> • 100% Offline • Local IndexedDB Profile</span>
+          </div>
+          <div class="footer-links">
+            <a href="index.html">Dashboard</a>
+            <a href="privacy.html">Privacy Center</a>
+            <a href="help.html">Help Center</a>
+          </div>
+          <div class="footer-copyright">
+            (C) Copyright 2026 Subin Khullar. All rights reserved.
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./service-worker.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
