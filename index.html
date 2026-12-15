@@ -1,0 +1,1717 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="system">
+<head>
+  <!-- ========================================================================
+       AUTOMATIC EXPENSE TRACKER BY SUBIN KHULLAR
+       File: index.html
+       Purpose: Primary Progressive Web App (PWA) Shell, Navigation, Views,
+                Modals, Financial Dashboards, Live SMS Tracking, Analytics,
+                Reports, Import/Export, and Settings.
+       Architecture: 100% Offline-First, Privacy-First, Local IndexedDB Storage.
+       (C) Copyright 2026 Subin Khullar. All rights reserved.
+       ==================================================================== -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+
+  <title>AUTOMATIC EXPENSE TRACKER BY SUBIN KHULLAR</title>
+  <meta name="description" content="Privacy-first, 100% offline-capable personal finance, automatic SMS expense tracking, budgeting, net worth, and rich financial analytics PWA by Subin Khullar." />
+  <meta name="author" content="Subin Khullar" />
+  <meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#2563eb" media="(prefers-color-scheme: light)" />
+
+  <!-- Progressive Web App (PWA) & Mobile Container Metadata -->
+  <meta name="application-name" content="Expense Tracker" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Expense Tracker" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="format-detection" content="telephone=no" />
+
+  <!-- Web App Manifest -->
+  <link rel="manifest" href="manifest.json" />
+
+  <!-- Embedded SVG App Icon (Zero External Asset Dependency) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%232563eb'/%3E%3Cstop offset='100%25' stop-color='%230ea5e9'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M18 22h28a4 4 0 0 1 4 4v16a4 4 0 0 1-4 4H18a4 4 0 0 1-4-4V26a4 4 0 0 1 4-4zm22 10a3 3 0 1 0 0 6 3 3 0 0 0 0-6z' fill='%23ffffff'/%3E%3Cpath d='M20 18h22v4H20z' fill='%23bfdbfe'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%232563eb'/%3E%3Cstop offset='100%25' stop-color='%230ea5e9'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='url(%23g)'/%3E%3Cpath d='M48 64h84a12 12 0 0 1 12 12v48a12 12 0 0 1-12 12H48a12 12 0 0 1-12-12V76a12 12 0 0 1 12-12zm64 28a9 9 0 1 0 0 18 9 9 0 0 0 0-18z' fill='%23ffffff'/%3E%3Cpath d='M54 50h64v12H54z' fill='%23bfdbfe'/%3E%3C/svg%3E" />
+
+  <!-- Core Application Stylesheet -->
+  <link rel="stylesheet" href="styles.css" />
+
+  <!-- Visualization & Local PDF Generation Libraries (Cached by service-worker.js for Offline Access) -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js" defer></script>
+
+  <!-- Modular Vanilla JavaScript Engine -->
+  <script src="db.js" defer></script>
+  <script src="charts.js" defer></script>
+  <script src="categories.js" defer></script>
+  <script src="accounts.js" defer></script>
+  <script src="transactions.js" defer></script>
+  <script src="budgets.js" defer></script>
+  <script src="subscriptions.js" defer></script>
+  <script src="goals.js" defer></script>
+  <script src="networth.js" defer></script>
+  <script src="financial-health.js" defer></script>
+  <script src="forecast.js" defer></script>
+  <script src="analytics.js" defer></script>
+  <script src="reports.js" defer></script>
+  <script src="dashboard.js" defer></script>
+  <script src="settings.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <!-- Accessibility Skip Link -->
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <!-- ========================================================================
+       LOCAL PIN / PASSCODE SECURITY GATE (Activated when user enables PIN Lock)
+       ==================================================================== -->
+  <div id="pin-lock-overlay" class="pin-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="pin-lock-title">
+    <div class="pin-card glass-card">
+      <div class="pin-brand-icon" aria-hidden="true">🔒</div>
+      <h2 id="pin-lock-title">App Locked</h2>
+      <p class="text-muted">AUTOMATIC EXPENSE TRACKER BY SUBIN KHULLAR</p>
+      <p class="pin-subtitle">Enter your local passcode to unlock your on-device financial vault.</p>
+      <div class="pin-dots" id="pin-dots-display" aria-hidden="true">
+        <span></span><span></span><span></span><span></span>
+      </div>
+      <input type="password" id="pin-unlock-input" class="form-control pin-input" inputmode="numeric" maxlength="8" placeholder="Enter PIN" aria-label="Enter PIN passcode" autocomplete="off" />
+      <p id="pin-error-msg" class="form-error hidden" role="alert">Incorrect PIN. Please try again.</p>
+      <button type="button" id="btn-pin-unlock" class="btn btn-primary btn-block">Unlock Vault</button>
+      <div class="pin-keypad" aria-label="Numeric keypad">
+        <button type="button" class="pin-key" data-pin-key="1">1</button>
+        <button type="button" class="pin-key" data-pin-key="2">2</button>
+        <button type="button" class="pin-key" data-pin-key="3">3</button>
+        <button type="button" class="pin-key" data-pin-key="4">4</button>
+        <button type="button" class="pin-key" data-pin-key="5">5</button>
+        <button type="button" class="pin-key" data-pin-key="6">6</button>
+        <button type="button" class="pin-key" data-pin-key="7">7</button>
+        <button type="button" class="pin-key" data-pin-key="8">8</button>
+        <button type="button" class="pin-key" data-pin-key="9">9</button>
+        <button type="button" class="pin-key pin-key-action" data-pin-key="clear">Clear</button>
+        <button type="button" class="pin-key" data-pin-key="0">0</button>
+        <button type="button" class="pin-key pin-key-action" data-pin-key="back">⌫</button>
+      </div>
+      <p class="pin-privacy-note">100% Local Verification • Zero Server Transmission</p>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       APPLICATION SHELL (SIDEBAR + TOP BAR + MAIN WORKSPACE)
+       ==================================================================== -->
+  <div class="app-shell" id="app-shell">
+
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" class="sidebar-backdrop hidden" aria-hidden="true"></div>
+
+    <!-- ======================================================================
+         PRIMARY SIDEBAR NAVIGATION
+         ================================================================== -->
+    <aside id="app-sidebar" class="sidebar" aria-label="Primary navigation">
+      <!-- Brand Identity -->
+      <div class="sidebar-brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 40 40" width="36" height="36" fill="none">
+            <rect width="40" height="40" rx="12" fill="url(#brandGrad)" />
+            <path d="M11 15h18a2.5 2.5 0 0 1 2.5 2.5v10A2.5 2.5 0 0 1 29 30H11a2.5 2.5 0 0 1-2.5-2.5v-10A2.5 2.5 0 0 1 11 15zm13.5 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4z" fill="#fff"/>
+            <path d="M12.5 11.5h14V14h-14z" fill="#bfdbfe"/>
+            <defs>
+              <linearGradient id="brandGrad" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#2563eb"/>
+                <stop offset="1" stop-color="#0ea5e9"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">AUTOMATIC EXPENSE TRACKER</span>
+          <span class="brand-subtitle">BY SUBIN KHULLAR</span>
+        </div>
+        <button type="button" id="sidebar-close-btn" class="icon-btn mobile-only" aria-label="Close navigation menu">✕</button>
+      </div>
+
+      <!-- Mini Profile Card (Links to User Profile Module) -->
+      <a href="profile.html" class="sidebar-profile-card" id="sidebar-profile-link" aria-label="Open User Profile">
+        <img id="sidebar-user-avatar" class="avatar-sm" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%232563eb'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-family='system-ui,sans-serif' font-size='26' font-weight='700' fill='%23ffffff'%3ESK%3C/text%3E%3C/svg%3E" alt="User profile photo" />
+        <div class="sidebar-profile-info">
+          <span id="sidebar-user-name" class="profile-name">Subin Khullar</span>
+          <span class="profile-status"><span class="status-dot online"></span> 100% Offline Vault</span>
+        </div>
+        <span class="chevron" aria-hidden="true">›</span>
+      </a>
+
+      <!-- Navigation Groups -->
+      <nav class="sidebar-nav" aria-label="Application views">
+        <div class="nav-group">
+          <span class="nav-group-label">Overview</span>
+          <button type="button" class="nav-item active" data-view="dashboard">
+            <span class="nav-icon" aria-hidden="true">📊</span>
+            <span class="nav-label">Dashboard</span>
+          </button>
+          <button type="button" class="nav-item" data-view="transactions">
+            <span class="nav-icon" aria-hidden="true">💳</span>
+            <span class="nav-label">Transactions</span>
+          </button>
+          <button type="button" class="nav-item" data-view="accounts">
+            <span class="nav-icon" aria-hidden="true">🏦</span>
+            <span class="nav-label">Accounts</span>
+          </button>
+          <button type="button" class="nav-item" data-view="budgets">
+            <span class="nav-icon" aria-hidden="true">🎯</span>
+            <span class="nav-label">Budgets</span>
+          </button>
+        </div>
+
+        <div class="nav-group">
+          <span class="nav-group-label">Wealth &amp; Planning</span>
+          <button type="button" class="nav-item" data-view="categories">
+            <span class="nav-icon" aria-hidden="true">🏷️</span>
+            <span class="nav-label">Categories &amp; Tags</span>
+          </button>
+          <button type="button" class="nav-item" data-view="subscriptions">
+            <span class="nav-icon" aria-hidden="true">🔄</span>
+            <span class="nav-label">Subscriptions</span>
+          </button>
+          <button type="button" class="nav-item" data-view="goals">
+            <span class="nav-icon" aria-hidden="true">🚀</span>
+            <span class="nav-label">Financial Goals</span>
+          </button>
+          <button type="button" class="nav-item" data-view="networth">
+            <span class="nav-icon" aria-hidden="true">📈</span>
+            <span class="nav-label">Net Worth</span>
+          </button>
+        </div>
+
+        <div class="nav-group">
+          <span class="nav-group-label">Intelligence</span>
+          <button type="button" class="nav-item" data-view="analytics">
+            <span class="nav-icon" aria-hidden="true">🧠</span>
+            <span class="nav-label">Analytics &amp; Heatmaps</span>
+          </button>
+          <button type="button" class="nav-item" data-view="calendar">
+            <span class="nav-icon" aria-hidden="true">📅</span>
+            <span class="nav-label">Financial Calendar</span>
+          </button>
+          <button type="button" class="nav-item" data-view="reports">
+            <span class="nav-icon" aria-hidden="true">📄</span>
+            <span class="nav-label">Reports &amp; PDF</span>
+          </button>
+          <button type="button" class="nav-item" data-view="live-sms">
+            <span class="nav-icon" aria-hidden="true">📩</span>
+            <span class="nav-label">Live SMS &amp; Import</span>
+            <span class="nav-badge" id="sidebar-sms-badge">OFF</span>
+          </button>
+        </div>
+
+        <div class="nav-group">
+          <span class="nav-group-label">System &amp; Trust</span>
+          <button type="button" class="nav-item" data-view="settings">
+            <span class="nav-icon" aria-hidden="true">⚙️</span>
+            <span class="nav-label">Settings &amp; Backup</span>
+          </button>
+          <a href="profile.html" class="nav-item">
+            <span class="nav-icon" aria-hidden="true">👤</span>
+            <span class="nav-label">User Profile</span>
+          </a>
+          <a href="privacy.html" class="nav-item">
+            <span class="nav-icon" aria-hidden="true">🛡️</span>
+            <span class="nav-label">Privacy &amp; Permissions</span>
+          </a>
+          <a href="help.html" class="nav-item">
+            <span class="nav-icon" aria-hidden="true">❓</span>
+            <span class="nav-label">Help Center</span>
+          </a>
+        </div>
+      </nav>
+
+      <!-- Sidebar Offline Privacy Stamp -->
+      <div class="sidebar-footer-badge">
+        <span class="badge badge-success-soft">🔒 Local-Only IndexedDB</span>
+        <span id="runtime-mode-label" class="runtime-mode-label">Mode: Browser PWA</span>
+      </div>
+    </aside>
+
+    <!-- ======================================================================
+         RIGHT WORKSPACE (TOP BAR + DYNAMIC VIEWS + COPYRIGHT FOOTER)
+         ================================================================== -->
+    <div class="workspace">
+
+      <!-- Top Application Bar -->
+      <header class="top-bar" role="banner">
+        <div class="top-bar-left">
+          <button type="button" id="sidebar-toggle" class="icon-btn" aria-label="Toggle navigation menu" aria-expanded="false">
+            ☰
+          </button>
+          <div class="view-heading">
+            <h1 id="current-view-title">Dashboard</h1>
+            <span id="current-view-subtitle" class="view-subtitle">Your offline personal finance command center</span>
+          </div>
+        </div>
+
+        <div class="top-bar-center">
+          <div class="search-box">
+            <span class="search-icon" aria-hidden="true">🔍</span>
+            <input type="search" id="global-search-input" class="search-input" placeholder="Search transactions, merchants, categories, tags..." aria-label="Global financial search" />
+          </div>
+        </div>
+
+        <div class="top-bar-right">
+          <button type="button" id="top-sms-status-pill" class="status-pill" title="Open Live SMS Tracking" aria-label="Live SMS Tracking Status">
+            <span class="status-dot"></span>
+            <span id="top-sms-status-text">SMS: Checking</span>
+          </button>
+
+          <button type="button" id="btn-install-pwa" class="btn btn-outline btn-sm hidden" title="Install App for Offline Use">
+            📲 Install App
+          </button>
+
+          <button type="button" id="btn-theme-toggle" class="icon-btn" title="Switch Theme (Light / Dark / System)" aria-label="Toggle color theme">
+            🌓
+          </button>
+
+          <button type="button" id="btn-quick-add-tx" class="btn btn-primary btn-sm">
+            + Add Transaction
+          </button>
+        </div>
+      </header>
+
+      <!-- ====================================================================
+           MAIN CONTENT CONTAINER
+           ================================================================ -->
+      <main id="main-content" class="main-content" tabindex="-1">
+
+        <!-- ==================================================================
+             VIEW 1: DASHBOARD (Login-Free Landing + Visual Financial Command)
+             ============================================================== -->
+        <section id="view-dashboard" class="app-view active" aria-labelledby="current-view-title">
+
+          <!-- Personalized Greeting & Login-Free Welcome Card -->
+          <div class="hero-welcome-card glass-card">
+            <div class="hero-welcome-left">
+              <div class="hero-badges">
+                <span class="badge badge-primary-soft">✨ Login-Free • 100% On-Device</span>
+                <span class="badge badge-success-soft" id="offline-indicator-badge">● Offline Ready</span>
+              </div>
+              <h2 id="dashboard-greeting-title" class="greeting-title">Good Morning, Subin</h2>
+              <p id="dashboard-greeting-subtitle" class="greeting-subtitle">
+                Welcome back. Your finances are looking healthy today. Everything stays strictly on your device.
+              </p>
+              <div class="hero-actions">
+                <button type="button" id="btn-hero-add-tx" class="btn btn-primary">+ Record Transaction</button>
+                <button type="button" id="btn-hero-demo-data" class="btn btn-secondary">⚡ Load Sample FinTech Data</button>
+                <button type="button" id="btn-hero-import" class="btn btn-outline">📥 Import CSV / Statement</button>
+              </div>
+            </div>
+            <div class="hero-welcome-right">
+              <div class="period-filter-group">
+                <label for="dashboard-month-select" class="sr-only">Dashboard Month</label>
+                <input type="month" id="dashboard-month-select" class="form-control" aria-label="Select dashboard month" />
+              </div>
+              <div class="mini-stat-pill">
+                <span class="mini-stat-label">Vault Records</span>
+                <strong id="dashboard-total-records">0 items</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- LIVE SMS TRACKING PREMIUM CARD -->
+          <article id="dashboard-live-sms-card" class="live-sms-card glass-card" aria-label="Live SMS Tracking Module">
+            <div class="live-sms-header">
+              <div class="live-sms-title-group">
+                <div class="live-sms-icon" aria-hidden="true">📡</div>
+                <div>
+                  <div class="live-sms-heading-row">
+                    <h3>Live SMS Tracking</h3>
+                    <span id="live-sms-status-badge" class="badge badge-warning-soft">Browser Limited Mode</span>
+                  </div>
+                  <p class="text-muted text-sm">
+                    Automatically extract bank &amp; UPI transactions locally. Zero SMS data ever leaves your device.
+                  </p>
+                </div>
+              </div>
+              <div class="live-sms-actions">
+                <button type="button" id="btn-sms-enable" class="btn btn-primary btn-sm">Enable Tracking</button>
+                <button type="button" id="btn-sms-track-now" class="btn btn-secondary btn-sm">Track Now</button>
+                <button type="button" id="btn-sms-rescan" class="btn btn-outline btn-sm">Rescan SMS</button>
+                <button type="button" id="btn-sms-refresh-balances" class="btn btn-outline btn-sm">Refresh Balances</button>
+                <button type="button" id="btn-sms-refresh-analytics" class="btn btn-outline btn-sm">Refresh Analytics</button>
+                <button type="button" id="btn-sms-rebuild-categories" class="btn btn-outline btn-sm">Rebuild Categories</button>
+              </div>
+            </div>
+
+            <div class="live-sms-metrics-grid">
+              <div class="sms-metric">
+                <span class="sms-metric-label">Last Scan Time</span>
+                <strong id="sms-metric-last-scan">Never</strong>
+              </div>
+              <div class="sms-metric">
+                <span class="sms-metric-label">SMS Processed</span>
+                <strong id="sms-metric-processed">0</strong>
+              </div>
+              <div class="sms-metric">
+                <span class="sms-metric-label">Tx Extracted</span>
+                <strong id="sms-metric-extracted">0</strong>
+              </div>
+              <div class="sms-metric">
+                <span class="sms-metric-label">Categorized</span>
+                <strong id="sms-metric-categorized">0</strong>
+              </div>
+              <div class="sms-metric">
+                <span class="sms-metric-label">Balances Updated</span>
+                <strong id="sms-metric-balances">0</strong>
+              </div>
+              <div class="sms-metric">
+                <span class="sms-metric-label">Insights Generated</span>
+                <strong id="sms-metric-insights">0</strong>
+              </div>
+              <div class="sms-metric">
+                <span class="sms-metric-label">Budgets Updated</span>
+                <strong id="sms-metric-budgets">0</strong>
+              </div>
+            </div>
+          </article>
+
+          <!-- PRIMARY KPI METRIC CARDS -->
+          <div class="kpi-grid">
+            <article class="kpi-card glass-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Total Balance</span>
+                <span class="kpi-icon kpi-blue" aria-hidden="true">💰</span>
+              </div>
+              <div class="kpi-value" id="kpi-total-balance">₹0.00</div>
+              <div class="kpi-meta" id="kpi-total-balance-meta">Across all liquid accounts</div>
+            </article>
+
+            <article class="kpi-card glass-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Monthly Income</span>
+                <span class="kpi-icon kpi-green" aria-hidden="true">📥</span>
+              </div>
+              <div class="kpi-value text-success" id="kpi-monthly-income">₹0.00</div>
+              <div class="kpi-meta" id="kpi-income-delta">0% vs last month</div>
+            </article>
+
+            <article class="kpi-card glass-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Monthly Expenses</span>
+                <span class="kpi-icon kpi-red" aria-hidden="true">💸</span>
+              </div>
+              <div class="kpi-value text-danger" id="kpi-monthly-expenses">₹0.00</div>
+              <div class="kpi-meta" id="kpi-expense-delta">0% vs last month</div>
+            </article>
+
+            <article class="kpi-card glass-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Monthly Savings</span>
+                <span class="kpi-icon kpi-teal" aria-hidden="true">🏦</span>
+              </div>
+              <div class="kpi-value" id="kpi-monthly-savings">₹0.00</div>
+              <div class="kpi-meta" id="kpi-savings-rate">Savings Rate: 0%</div>
+            </article>
+
+            <article class="kpi-card glass-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Net Worth</span>
+                <span class="kpi-icon kpi-purple" aria-hidden="true">💎</span>
+              </div>
+              <div class="kpi-value" id="kpi-net-worth">₹0.00</div>
+              <div class="kpi-meta" id="kpi-networth-meta">Assets minus Liabilities</div>
+            </article>
+
+            <article class="kpi-card glass-card kpi-health-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Financial Health Score</span>
+                <span id="kpi-health-rating" class="badge badge-primary-soft">Fair</span>
+              </div>
+              <div class="health-score-row">
+                <div class="health-gauge-wrap">
+                  <canvas id="chart-health-gauge" width="96" height="56" aria-label="Financial Health Score Gauge"></canvas>
+                </div>
+                <div>
+                  <div class="kpi-value" id="kpi-health-score">0<span class="text-sm text-muted">/100</span></div>
+                  <div class="kpi-meta">5-factor local index</div>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <!-- DASHBOARD PRIMARY CHARTS -->
+          <div class="charts-grid-2">
+            <article class="card glass-card chart-card">
+              <div class="card-header">
+                <div>
+                  <h3>Spending &amp; Income Trend</h3>
+                  <p class="card-subtitle">Daily cash flow progression for selected period</p>
+                </div>
+                <div class="segmented-control" role="group" aria-label="Chart Type">
+                  <button type="button" class="seg-btn active" data-trend-type="area">Area</button>
+                  <button type="button" class="seg-btn" data-trend-type="line">Line</button>
+                </div>
+              </div>
+              <div class="chart-container">
+                <canvas id="chart-dashboard-trend" aria-label="Spending and Income Trend Chart"></canvas>
+              </div>
+            </article>
+
+            <article class="card glass-card chart-card">
+              <div class="card-header">
+                <div>
+                  <h3>Top Spending Categories</h3>
+                  <p class="card-subtitle">Expense distribution breakdown</p>
+                </div>
+                <button type="button" class="btn-link" data-jump-view="categories">Manage</button>
+              </div>
+              <div class="chart-container">
+                <canvas id="chart-dashboard-categories" aria-label="Categories Doughnut Chart"></canvas>
+              </div>
+            </article>
+          </div>
+
+          <!-- DASHBOARD WIDGETS GRID -->
+          <div class="widgets-grid">
+            <!-- Monthly Snapshot -->
+            <article class="card glass-card">
+              <div class="card-header">
+                <h3>Monthly Snapshot</h3>
+                <span class="badge badge-neutral">Live</span>
+              </div>
+              <div id="widget-monthly-snapshot" class="widget-body"></div>
+            </article>
+
+            <!-- Budget Status -->
+            <article class="card glass-card">
+              <div class="card-header">
+                <h3>Budget Status</h3>
+                <button type="button" class="btn-link" data-jump-view="budgets">View All</button>
+              </div>
+              <div id="widget-budget-status" class="widget-body"></div>
+            </article>
+
+            <!-- Upcoming Bills & Subscriptions -->
+            <article class="card glass-card">
+              <div class="card-header">
+                <h3>Upcoming Bills &amp; Renewals</h3>
+                <button type="button" class="btn-link" data-jump-view="subscriptions">Subscriptions</button>
+              </div>
+              <div id="widget-upcoming-bills" class="widget-body"></div>
+            </article>
+
+            <!-- Top Categories List -->
+            <article class="card glass-card">
+              <div class="card-header">
+                <h3>Top Categories</h3>
+                <button type="button" class="btn-link" data-jump-view="analytics">Deep Dive</button>
+              </div>
+              <div id="widget-top-categories" class="widget-body"></div>
+            </article>
+
+            <!-- Top Merchants -->
+            <article class="card glass-card">
+              <div class="card-header">
+                <h3>Top Merchants</h3>
+                <button type="button" class="btn-link" data-jump-view="analytics">Merchants</button>
+              </div>
+              <div id="widget-top-merchants" class="widget-body"></div>
+            </article>
+
+            <!-- Local Insights Engine -->
+            <article class="card glass-card">
+              <div class="card-header">
+                <h3>Smart Local Insights</h3>
+                <span class="badge badge-primary-soft">On-Device AI Rules</span>
+              </div>
+              <div id="widget-insights" class="widget-body"></div>
+            </article>
+
+            <!-- Cash Flow Forecast -->
+            <article class="card glass-card">
+              <div class="card-header">
+                <h3>Month-End Forecast</h3>
+                <button type="button" class="btn-link" data-jump-view="analytics">Forecast</button>
+              </div>
+              <div id="widget-forecast-summary" class="widget-body"></div>
+            </article>
+
+            <!-- Recent Transactions -->
+            <article class="card glass-card widget-span-full">
+              <div class="card-header">
+                <h3>Recent Transactions</h3>
+                <button type="button" class="btn-link" data-jump-view="transactions">All Transactions →</button>
+              </div>
+              <div id="widget-recent-transactions" class="widget-body"></div>
+            </article>
+          </div>
+        </section>
+
+        <!-- ==================================================================
+             VIEW 2: TRANSACTIONS MODULE
+             ============================================================== -->
+        <section id="view-transactions" class="app-view hidden" aria-label="Transactions Management">
+          <div class="view-toolbar glass-card">
+            <div class="toolbar-row">
+              <div class="toolbar-actions">
+                <button type="button" id="btn-tx-add" class="btn btn-primary">+ Add Transaction</button>
+                <button type="button" id="btn-tx-import" class="btn btn-secondary">📥 Import CSV / JSON</button>
+                <button type="button" id="btn-tx-export-csv" class="btn btn-outline">📤 Export CSV</button>
+                <button type="button" id="btn-tx-export-json" class="btn btn-outline">Export JSON</button>
+              </div>
+              <div class="toolbar-summary" id="tx-filtered-summary">
+                <span>0 transactions</span>
+              </div>
+            </div>
+
+            <!-- Advanced Filter Bar -->
+            <div class="filters-grid">
+              <input type="search" id="tx-filter-search" class="form-control" placeholder="Search description, merchant, notes, ref..." aria-label="Filter transactions by keyword" />
+              <select id="tx-filter-type" class="form-control" aria-label="Filter by transaction type">
+                <option value="all">All Types</option>
+                <option value="expense">Expense</option>
+                <option value="income">Income</option>
+                <option value="transfer">Transfer</option>
+              </select>
+              <select id="tx-filter-category" class="form-control" aria-label="Filter by category">
+                <option value="all">All Categories</option>
+              </select>
+              <select id="tx-filter-account" class="form-control" aria-label="Filter by account">
+                <option value="all">All Accounts</option>
+              </select>
+              <select id="tx-filter-tag" class="form-control" aria-label="Filter by tag">
+                <option value="all">All Tags</option>
+              </select>
+              <input type="date" id="tx-filter-from" class="form-control" aria-label="From date" title="From Date" />
+              <input type="date" id="tx-filter-to" class="form-control" aria-label="To date" title="To Date" />
+              <select id="tx-sort-by" class="form-control" aria-label="Sort transactions">
+                <option value="date-desc">Newest First</option>
+                <option value="date-asc">Oldest First</option>
+                <option value="amount-desc">Highest Amount</option>
+                <option value="amount-asc">Lowest Amount</option>
+                <option value="merchant-asc">Merchant (A–Z)</option>
+              </select>
+              <button type="button" id="btn-tx-reset-filters" class="btn btn-ghost">Reset</button>
+            </div>
+          </div>
+
+          <div class="card glass-card">
+            <div id="transactions-list-container" class="table-responsive"></div>
+          </div>
+        </section>
+
+        <!-- ==================================================================
+             VIEW 3: ACCOUNT MANAGEMENT & BALANCE TRACKING
+             ============================================================== -->
+        <section id="view-accounts" class="app-view hidden" aria-label="Accounts Management">
+          <div class="view-toolbar glass-card">
+            <div class="toolbar-row">
+              <div>
+                <h2>Accounts &amp; Automatic Balance Engine</h2>
+                <p class="text-muted text-sm">Tracks Savings, Current, Cash, Wallets, Credit Cards, Loans, and Investments.</p>
+              </div>
+              <div class="toolbar-actions">
+                <button type="button" id="btn-account-add" class="btn btn-primary">+ Add Account</button>
+                <button type="button" id="btn-account-merge" class="btn btn-outline">⇄ Merge Accounts</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="kpi-grid kpi-grid-3" id="accounts-summary-kpis"></div>
+
+          <div id="accounts-grid" class="cards-grid-3"></div>
+
+          <article class="card glass-card chart-card">
+            <div class="card-header">
+              <div>
+                <h3>Historical Account Balance Timeline</h3>
+                <p class="card-subtitle">Running balance progression across your accounts</p>
+              </div>
+            </div>
+            <div class="chart-container">
+              <canvas id="chart-account-balance-trend" aria-label="Historical Account Balance Chart"></canvas>
+            </div>
+          </article>
+        </section>
+
+        <!-- ==================================================================
+             VIEW 4: BUDGET MANAGEMENT
+             ============================================================== -->
+        <section id="view-budgets" class="app-view hidden" aria-label="Budget Management">
+          <div class="view-toolbar glass-card">
+            <div class="toolbar-row">
+              <div>
+                <h2>Budgets &amp; Overspending Protection</h2>
+                <p class="text-muted text-sm">Monthly, Category, and Custom Period budgets with Green / Amber / Red utilization indicators.</p>
+              </div>
+              <div class="toolbar-actions">
+                <input type="month" id="budget-month-picker" class="form-control" aria-label="Select budget month" />
+                <button type="button" id="btn-budget-add" class="btn btn-primary">+ Create Budget</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="budgets-alerts-banner" class="alerts-stack"></div>
+          <div id="overall-budget-container" class="card glass-card"></div>
+          <div id="budgets-grid" class="cards-grid-3"></div>
+        </section>
+
+        <!-- ==================================================================
+             VIEW 5: CATEGORY MANAGEMENT & TAGS MODULE
+             ============================================================== -->
+        <section id="view-categories" class="app-view hidden" aria-label="Category and Tag Management">
+          <div class="view-toolbar glass-card">
+            <div class="toolbar-row">
+              <div>
+                <h2>Categories, Auto-Rules &amp; Tags</h2>
+                <p class="text-muted text-sm">Customize icons, colors, category budgets, merge categories, and manage #tags.</p>
+              </div>
+              <div class="toolbar-actions">
+                <button type="button" id="btn-category-add" class="btn btn-primary">+ New Category</button>
+                <button type="button" id="btn-category-merge" class="btn btn-outline">⇄ Merge Categories</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="categories-grid" class="cards-grid-4"></div>
+
+          <article class="card glass-card">
+            <div class="card-header">
+              <div>
+                <h3>Tags Manager</h3>
+                <p class="card-subtitle">Organize expenses across categories with #family, #business, #vacation, #medical, #education</p>
+              </div>
+              <div class="inline-form">
+                <input type="text" id="new-tag-input" class="form-control" placeholder="#customtag" aria-label="New tag name" />
+                <button type="button" id="btn-tag-add" class="btn btn-secondary">Add Tag</button>
+              </div>
+            </div>
+            <div id="tags-manager-container" class="tags-cloud"></div>
+          </article>
+        </section>
+
+        <!-- ==================================================================
+             VIEW 6: SUBSCRIPTION TRACKER
+             ============================================================== -->
+        <section id="view-subscriptions" class="app-view hidden" aria-label="Subscription Tracker">
+          <div class="view-toolbar glass-card">
+            <div class="toolbar-row">
+              <div>
+                <h2>Recurring Subscriptions &amp; Renewals</h2>
+                <p class="text-muted text-sm">Track Netflix, Spotify, Prime Video, YouTube Premium, and recurring bills.</p>
+              </div>
+              <button type="button" id="btn-subscription-add" class="btn btn-primary">+ Add Subscription</button>
+            </div>
+          </div>
+
+          <div class="kpi-grid kpi-grid-3" id="subscriptions-summary-kpis"></div>
+          <div id="subscription-alerts" class="alerts-stack"></div>
+          <div id="subscriptions-grid" class="cards-grid-3"></div>
+        </section>
+
+        <!-- ==================================================================
+             VIEW 7: FINANCIAL GOALS MODULE
+             ============================================================== -->
+        <section id="view-goals" class="app-view hidden" aria-label="Financial Goals">
+          <div class="view-toolbar glass-card">
+            <div class="toolbar-row">
+              <div>
+                <h2>Financial Goals &amp; Completion Forecast</h2>
+                <p class="text-muted text-sm">Track Emergency Fund, Vacation, Home Purchase, Vehicle Purchase, and custom targets.</p>
+              </div>
+              <button type="button" id="btn-goal-add" class="btn btn-primary">+ New Goal</button>
+            </div>
+          </div>
+
+          <div id="goals-grid" class="cards-grid-3"></div>
+        </section>
+
+        <!-- ==================================================================
+             VIEW 8: NET WORTH TRACKER
+             ============================================================== -->
+        <section id="view-networth" class="app-view hidden" aria-label="Net Worth Tracker">
+          <div class="view-toolbar glass-card">
+            <div class="toolbar-row">
+              <div>
+                <h2>Net Worth Tracker</h2>
+                <p class="text-muted text-sm">Consolidated Assets (Cash, Savings, Investments, Fixed Deposits) minus Liabilities (Loans, Credit Cards, EMIs).</p>
+              </div>
+              <div class="toolbar-actions">
+                <button type="button" id="btn-networth-add-asset" class="btn btn-primary">+ Add Asset</button>
+                <button type="button" id="btn-networth-add-liability" class="btn btn-outline">+ Add Liability</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="kpi-grid kpi-grid-3" id="networth-summary-kpis"></div>
+
+          <article class="card glass-card chart-card">
+            <div class="card-header">
+              <h3>Month-Wise Net Worth Growth</h3>
+            </div>
+            <div class="chart-container">
+              <canvas id="chart-networth-trend" aria-label="Net Worth Growth Chart"></canvas>
+            </div>
+          </article>
+
+          <div class="charts-grid-2">
+            <article class="card glass-card">
+              <div class="card-header"><h3>Assets Breakdown</h3></div>
+              <div id="networth-assets-list"></div>
+            </article>
+            <article class="card glass-card">
+              <div class="card-header"><h3>Liabilities Breakdown</h3></div>
+              <div id="networth-liabilities-list"></div>
+            </article>
+          </div>
+        </section>
+
+        <!-- ==================================================================
+             VIEW 9: RICH ANALYTICS, MONTH COMPARISON, MERCHANTS & HEATMAP
+             ============================================================== -->
+        <section id="view-analytics" class="app-view hidden" aria-label="Financial Analytics">
+          <div class="view-toolbar glass-card">
+            <div class="toolbar-row">
+              <div>
+                <h2>Rich Financial Analytics &amp; Forecasting</h2>
+                <p class="text-muted text-sm">Comparisons, merchant intelligence, cash flow projections, and GitHub-style spending heatmaps.</p>
+              </div>
+              <div class="toolbar-actions">
+                <select id="analytics-period-filter" class="form-control" aria-label="Analytics timeframe">
+                  <option value="6m">Last 6 Months</option>
+                  <option value="12m" selected>Last 12 Months</option>
+                  <option value="ytd">Year to Date</option>
+                  <option value="all">All Time</option>
+                </select>
+                <select id="analytics-tag-filter" class="form-control" aria-label="Filter analytics by tag">
+                  <option value="all">All Tags</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Month Comparison Engine -->
+          <article class="card glass-card">
+            <div class="card-header">
+              <div>
+                <h3>Month Comparison Engine</h3>
+                <p class="card-subtitle">Current Month vs Previous Month, Same Month Last Year, and Historical Monthly Average</p>
+              </div>
+            </div>
+            <div id="month-comparison-container" class="comparison-grid"></div>
+          </article>
+
+          <!-- Financial Health Factors Breakdown -->
+          <article class="card glass-card">
+            <div class="card-header">
+              <h3>Financial Health Score Breakdown (0–100)</h3>
+            </div>
+            <div id="health-factors-breakdown" class="health-factors-grid"></div>
+          </article>
+
+          <!-- Multi-Chart Suite -->
+          <div class="charts-grid-2">
+            <article class="card glass-card chart-card">
+              <div class="card-header"><h3>Monthly Income, Expenses &amp; Savings</h3></div>
+              <div class="chart-container"><canvas id="chart-analytics-income-expense"></canvas></div>
+            </article>
+
+            <article class="card glass-card chart-card">
+              <div class="card-header"><h3>Category Trends (Stacked)</h3></div>
+              <div class="chart-container"><canvas id="chart-analytics-category-trends"></canvas></div>
+            </article>
+
+            <article class="card glass-card chart-card">
+              <div class="card-header"><h3>Category Share (Pie)</h3></div>
+              <div class="chart-container"><canvas id="chart-analytics-pie"></canvas></div>
+            </article>
+
+            <article class="card glass-card chart-card">
+              <div class="card-header"><h3>Cash Flow &amp; Balance Forecast</h3></div>
+              <div class="chart-container"><canvas id="chart-analytics-forecast"></canvas></div>
+            </article>
+          </div>
+
+          <!-- Merchant Analytics -->
+          <article class="card glass-card">
+            <div class="card-header">
+              <div>
+                <h3>Merchant Analytics</h3>
+                <p class="card-subtitle">Most Frequent Merchants, Highest Spending Merchants, and Spend Trends</p>
+              </div>
+            </div>
+            <div id="merchant-analytics-container" class="charts-grid-2"></div>
+          </article>
+
+          <!-- GitHub-Style Spending Heatmap -->
+          <article class="card glass-card">
+            <div class="card-header">
+              <div>
+                <h3>Spending &amp; Transaction Activity Heatmap</h3>
+                <p class="card-subtitle">Daily spending intensity &amp; transaction frequency over the year</p>
+              </div>
+              <div class="toolbar-actions">
+                <select id="heatmap-year-select" class="form-control" aria-label="Heatmap year"></select>
+                <select id="heatmap-metric-select" class="form-control" aria-label="Heatmap metric">
+                  <option value="amount">Daily Spending</option>
+                  <option value="count">Transaction Frequency</option>
+                </select>
+              </div>
+            </div>
+            <div id="heatmap-container" class="heatmap-wrapper"></div>
+          </article>
+        </section>
+
+        <!-- ==================================================================
+             VIEW 10: FINANCIAL CALENDAR (DAY / WEEK / MONTH)
+             ============================================================== -->
+        <section id="view-calendar" class="app-view hidden" aria-label="Financial Calendar">
+          <div class="view-toolbar glass-card">
+            <div class="toolbar-row">
+              <div class="toolbar-actions">
+                <button type="button" id="btn-cal-prev" class="btn btn-outline btn-sm">‹ Prev</button>
+                <button type="button" id="btn-cal-today" class="btn btn-secondary btn-sm">Today</button>
+                <button type="button" id="btn-cal-next" class="btn btn-outline btn-sm">Next ›</button>
+                <h2 id="calendar-period-label" class="calendar-title">December 2026</h2>
+              </div>
+              <div class="segmented-control" role="group" aria-label="Calendar view mode">
+                <button type="button" class="seg-btn active" data-cal-mode="month">Month</button>
+                <button type="button" class="seg-btn" data-cal-mode="week">Week</button>
+                <button type="button" class="seg-btn" data-cal-mode="day">Day</button>
+              </div>
+            </div>
+            <div class="calendar-legend">
+              <span class="legend-item"><span class="dot dot-expense"></span> Expenses</span>
+              <span class="legend-item"><span class="dot dot-income"></span> Income</span>
+              <span class="legend-item"><span class="dot dot-sub"></span> Subscriptions / Bills / EMI</span>
+            </div>
+          </div>
+
+          <div class="calendar-layout">
+            <div id="calendar-container" class="card glass-card"></div>
+            <aside id="calendar-day-details" class="card glass-card calendar-side-panel">
+              <h3>Selected Day Activity</h3>
+              <p class="text-muted text-sm">Click any day to inspect transactions, bills, EMIs, and renewals.</p>
+            </aside>
+          </div>
+        </section>
+
+        <!-- ==================================================================
+             VIEW 11: REPORTS & LOCAL PDF EXPORT MODULE
+             ============================================================== -->
+        <section id="view-reports" class="app-view hidden" aria-label="Financial Reports and PDF Export">
+          <div class="view-toolbar glass-card">
+            <div class="toolbar-row">
+              <div>
+                <h2>Financial Reports &amp; Local PDF Export</h2>
+                <p class="text-muted text-sm">Generate Daily, Weekly, Monthly, Quarterly, or Yearly reports locally using jsPDF.</p>
+              </div>
+              <div class="toolbar-actions">
+                <button type="button" id="btn-report-generate" class="btn btn-primary">Generate Report</button>
+                <button type="button" id="btn-report-pdf" class="btn btn-secondary">📄 Export PDF</button>
+                <button type="button" id="btn-report-csv" class="btn btn-outline">Export CSV</button>
+                <button type="button" id="btn-report-json" class="btn btn-outline">Export JSON</button>
+              </div>
+            </div>
+
+            <div class="filters-grid">
+              <select id="report-period-type" class="form-control" aria-label="Report period type">
+                <option value="daily">Daily Report</option>
+                <option value="weekly">Weekly Report</option>
+                <option value="monthly" selected>Monthly Report</option>
+                <option value="quarterly">Quarterly Report</option>
+                <option value="yearly">Yearly Report</option>
+                <option value="custom">Custom Date Range</option>
+              </select>
+              <input type="date" id="report-date-from" class="form-control" aria-label="Report start date" />
+              <input type="date" id="report-date-to" class="form-control" aria-label="Report end date" />
+              <select id="report-scope" class="form-control" aria-label="Export scope">
+                <option value="filtered">Filtered / Selected Period</option>
+                <option value="all">Entire Database</option>
+              </select>
+              <select id="report-filter-category" class="form-control" aria-label="Filter report by category">
+                <option value="all">All Categories</option>
+              </select>
+              <select id="report-filter-account" class="form-control" aria-label="Filter report by account">
+                <option value="all">All Accounts</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="report-preview-container" class="report-sheet glass-card"></div>
+        </section>
+
+        <!-- ==================================================================
+             VIEW 12: LIVE SMS TRACKING, SMS BACKUP & STATEMENT IMPORT
+             ============================================================== -->
+        <section id="view-live-sms" class="app-view hidden" aria-label="Live SMS Tracking and Offline Import">
+          <div class="view-toolbar glass-card">
+            <div class="toolbar-row">
+              <div>
+                <h2>Live SMS Tracking &amp; Offline Import Engine</h2>
+                <p class="text-muted text-sm">
+                  Supports Standard Browser, PWA, Android WebView, Capacitor, Cordova, and TWA modes with graceful fallback.
+                </p>
+              </div>
+              <div class="toolbar-actions">
+                <a href="privacy.html" class="btn btn-outline">🛡️ Permissions &amp; Transparency</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="charts-grid-2">
+            <!-- Native SMS Bridge + Browser Simulator/Tester -->
+            <article class="card glass-card">
+              <div class="card-header">
+                <h3>On-Device SMS Extraction Engine</h3>
+                <span id="sms-env-badge" class="badge badge-primary-soft">Detecting...</span>
+              </div>
+              <p class="text-sm text-muted">
+                Test or process bank/UPI SMS messages directly on your device. Automatically extracts Amount, Debit/Credit, Merchant, Bank, Account Number, Running Balance, Credit Limit, UPI Ref, and Auto-Category.
+              </p>
+
+              <!-- 9-Step Track Now Workflow Visualization -->
+              <ol class="workflow-steps" id="sms-workflow-steps">
+                <li data-step="1">Obtain permission status</li>
+                <li data-step="2">Scan available transaction messages</li>
+                <li data-step="3">Extract financial transactions</li>
+                <li data-step="4">Categorize transactions</li>
+                <li data-step="5">Update budgets</li>
+                <li data-step="6">Update account balances</li>
+                <li data-step="7">Update reports</li>
+                <li data-step="8">Refresh all analytics</li>
+                <li data-step="9">Generate financial insights</li>
+              </ol>
+
+              <div class="form-group">
+                <label for="sms-manual-paste">Paste Bank/UPI SMS Messages (One per line or paragraph)</label>
+                <textarea id="sms-manual-paste" class="form-control" rows="4" placeholder="Example: Rs.450 spent on Zomato using HDFC Card XXXX4321.&#10;Your account XXXX1234 credited with salary of Rs.85,000. Avl Bal Rs.1,42,500."></textarea>
+              </div>
+              <div class="toolbar-actions">
+                <button type="button" id="btn-sms-parse-paste" class="btn btn-primary">Extract &amp; Save Locally</button>
+                <button type="button" id="btn-sms-load-samples" class="btn btn-secondary">Load Sample Bank SMS</button>
+                <button type="button" id="btn-sms-revoke-consent" class="btn btn-ghost text-danger hidden">Revoke SMS Consent</button>
+              </div>
+            </article>
+
+            <!-- Unified Offline Import Center -->
+            <article class="card glass-card">
+              <div class="card-header">
+                <h3>Unified Offline Import Wizard</h3>
+                <span class="badge badge-success-soft">100% Local Parsing</span>
+              </div>
+              <p class="text-sm text-muted">
+                Import Financial Data (CSV/JSON), SMS Backup Files (XML/CSV/JSON), or Bank/Card/UPI/Wallet Statements (CSV/JSON/PDF).
+              </p>
+
+              <div class="form-group">
+                <label for="import-source-type">Import Source Type</label>
+                <select id="import-source-type" class="form-control">
+                  <option value="transactions-csv">Transactions (CSV)</option>
+                  <option value="transactions-json">Transactions (JSON)</option>
+                  <option value="sms-xml">SMS Backup &amp; Restore (XML)</option>
+                  <option value="sms-csv-json">SMS Backup (CSV / JSON)</option>
+                  <option value="statement">Bank / Credit Card / UPI / Wallet Statement (CSV / JSON / PDF)</option>
+                  <option value="categories-json">Categories (JSON)</option>
+                  <option value="budgets-json">Budgets (JSON)</option>
+                  <option value="accounts-json">Accounts (JSON)</option>
+                  <option value="goals-json">Goals (JSON)</option>
+                  <option value="tags-json">Tags (JSON)</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="import-file-input">Select File From Device</label>
+                <input type="file" id="import-file-input" class="form-control" accept=".csv,.json,.xml,.pdf,.txt" />
+              </div>
+
+              <div class="import-sample-box">
+                <span class="text-xs text-muted">Sample CSV Format: <code>Date,Amount,Category,Merchant,Account,Notes</code></span>
+                <button type="button" id="btn-download-sample-csv" class="btn-link text-xs">Download Sample CSV</button>
+              </div>
+
+              <div class="toolbar-actions">
+                <button type="button" id="btn-start-import-wizard" class="btn btn-primary">Preview &amp; Validate Import</button>
+              </div>
+            </article>
+          </div>
+
+          <article class="card glass-card">
+            <div class="card-header">
+              <h3>Recent SMS &amp; Import Extraction Log</h3>
+            </div>
+            <div id="sms-extraction-log" class="table-responsive"></div>
+          </article>
+        </section>
+
+        <!-- ==================================================================
+             VIEW 13: SETTINGS, AUTO-CATEGORIZATION RULES, BACKUP & RESTORE
+             ============================================================== -->
+        <section id="view-settings" class="app-view hidden" aria-label="Settings and Backup">
+          <div class="charts-grid-2">
+            <!-- General & Appearance -->
+            <article class="card glass-card">
+              <div class="card-header"><h3>General &amp; Appearance</h3></div>
+              <form id="settings-general-form" class="form-stack">
+                <div class="form-group">
+                  <label for="setting-currency">Preferred Currency</label>
+                  <select id="setting-currency" class="form-control">
+                    <option value="INR">INR (₹) - Indian Rupee</option>
+                    <option value="USD">USD ($) - US Dollar</option>
+                    <option value="EUR">EUR (€) - Euro</option>
+                    <option value="GBP">GBP (£) - British Pound</option>
+                    <option value="AED">AED (د.إ) - UAE Dirham</option>
+                    <option value="SGD">SGD (S$) - Singapore Dollar</option>
+                    <option value="CAD">CAD (C$) - Canadian Dollar</option>
+                    <option value="AUD">AUD (A$) - Australian Dollar</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="setting-language">Language</label>
+                  <select id="setting-language" class="form-control">
+                    <option value="en-IN">English (India)</option>
+                    <option value="en-US">English (US)</option>
+                    <option value="en-GB">English (UK)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="setting-date-format">Date Format</label>
+                  <select id="setting-date-format" class="form-control">
+                    <option value="DD/MM/YYYY">DD/MM/YYYY</option>
+                    <option value="MM/DD/YYYY">MM/DD/YYYY</option>
+                    <option value="YYYY-MM-DD">YYYY-MM-DD (ISO)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="setting-number-format">Number Format</label>
+                  <select id="setting-number-format" class="form-control">
+                    <option value="en-IN">1,23,456.78 (Indian)</option>
+                    <option value="en-US">123,456.78 (International)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="setting-theme">Theme Preference</label>
+                  <select id="setting-theme" class="form-control">
+                    <option value="system">System Theme (Auto)</option>
+                    <option value="light">Light Mode</option>
+                    <option value="dark">Dark Mode</option>
+                  </select>
+                </div>
+                <button type="submit" class="btn btn-primary">Save General Settings</button>
+              </form>
+            </article>
+
+            <!-- Local Security (PIN Lock) & Backup/Restore -->
+            <article class="card glass-card">
+              <div class="card-header"><h3>Security, Backup &amp; Restore</h3></div>
+              <div class="form-stack">
+                <div class="sub-panel">
+                  <h4>Local PIN Lock Protection</h4>
+                  <p class="text-sm text-muted">Protect app access on this device with a local passcode (4–8 digits).</p>
+                  <div class="inline-form">
+                    <input type="password" id="setting-pin-input" class="form-control" inputmode="numeric" maxlength="8" placeholder="Enter 4–8 digit PIN" aria-label="New PIN passcode" />
+                    <button type="button" id="btn-setting-save-pin" class="btn btn-secondary">Enable / Update PIN</button>
+                    <button type="button" id="btn-setting-disable-pin" class="btn btn-outline">Disable PIN</button>
+                  </div>
+                  <button type="button" id="btn-lock-app-now" class="btn btn-ghost btn-sm">🔒 Lock App Now</button>
+                </div>
+
+                <hr class="divider" />
+
+                <div class="sub-panel">
+                  <h4>Complete Database Backup &amp; Restore</h4>
+                  <p class="text-sm text-muted">
+                    Export all IndexedDB stores with version validation, timestamp, and record counts (JSON &amp; ZIP-ready bundle).
+                  </p>
+                  <div id="backup-last-meta" class="meta-box">Last Backup: Never</div>
+                  <div class="toolbar-actions">
+                    <button type="button" id="btn-backup-export-json" class="btn btn-primary">💾 Download Full Backup (JSON)</button>
+                    <button type="button" id="btn-backup-export-bundle" class="btn btn-secondary">📦 Export Multi-File Bundle</button>
+                  </div>
+                  <div class="form-group mt-sm">
+                    <label for="backup-restore-file">Restore From Backup (.json)</label>
+                    <div class="inline-form">
+                      <input type="file" id="backup-restore-file" class="form-control" accept=".json" />
+                      <button type="button" id="btn-backup-restore" class="btn btn-outline">Restore Backup</button>
+                    </div>
+                  </div>
+                </div>
+
+                <hr class="divider" />
+
+                <div class="sub-panel danger-zone">
+                  <h4>Danger Zone</h4>
+                  <p class="text-sm text-muted">Permanently erase all local financial records from IndexedDB.</p>
+                  <button type="button" id="btn-reset-database" class="btn btn-danger">🗑️ Reset Entire Local Database</button>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <!-- Auto-Categorization Learning Rules -->
+          <article class="card glass-card">
+            <div class="card-header">
+              <div>
+                <h3>Auto-Categorization &amp; Learning Rules</h3>
+                <p class="card-subtitle">Rule-based, merchant-based, and user-learned keyword mappings</p>
+              </div>
+              <button type="button" id="btn-rule-add" class="btn btn-primary btn-sm">+ Add Rule</button>
+            </div>
+            <div id="categorization-rules-list" class="table-responsive"></div>
+          </article>
+        </section>
+
+      </main>
+
+      <!-- ====================================================================
+           GLOBAL BRANDING & COPYRIGHT FOOTER
+           ================================================================ -->
+      <footer id="app-footer" class="app-footer" role="contentinfo">
+        <div class="footer-content">
+          <div class="footer-brand">
+            <strong>AUTOMATIC EXPENSE TRACKER BY SUBIN KHULLAR</strong>
+            <span> • 100% Offline • Privacy-First On-Device Architecture</span>
+          </div>
+          <div class="footer-links">
+            <a href="profile.html">User Profile</a>
+            <a href="privacy.html">Privacy Center</a>
+            <a href="help.html">Help Center</a>
+          </div>
+          <div class="footer-copyright">
+            (C) Copyright 2026 Subin Khullar. All rights reserved.
+          </div>
+        </div>
+      </footer>
+
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MOBILE BOTTOM NAVIGATION BAR
+       ==================================================================== -->
+  <nav class="mobile-bottom-nav" aria-label="Mobile quick navigation">
+    <button type="button" class="bottom-nav-item active" data-view="dashboard">
+      <span aria-hidden="true">📊</span><span>Home</span>
+    </button>
+    <button type="button" class="bottom-nav-item" data-view="transactions">
+      <span aria-hidden="true">💳</span><span>Txns</span>
+    </button>
+    <button type="button" class="bottom-nav-fab" id="mobile-fab-add" aria-label="Add Transaction">+</button>
+    <button type="button" class="bottom-nav-item" data-view="analytics">
+      <span aria-hidden="true">🧠</span><span>Analytics</span>
+    </button>
+    <button type="button" class="bottom-nav-item" data-view="live-sms">
+      <span aria-hidden="true">📩</span><span>SMS</span>
+    </button>
+  </nav>
+
+  <!-- ========================================================================
+       MODALS LAYER
+       ==================================================================== -->
+
+  <!-- Modal: Add / Edit Transaction -->
+  <div id="modal-transaction" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-tx-title">
+    <div class="modal-dialog glass-card">
+      <div class="modal-header">
+        <h3 id="modal-tx-title">Add Transaction</h3>
+        <button type="button" class="icon-btn modal-close" data-close-modal="modal-transaction" aria-label="Close">✕</button>
+      </div>
+      <form id="form-transaction" class="modal-body form-stack">
+        <input type="hidden" id="tx-id" />
+        <div class="segmented-control segmented-full" role="group" aria-label="Transaction Type">
+          <button type="button" class="seg-btn active" data-tx-type="expense">Expense</button>
+          <button type="button" class="seg-btn" data-tx-type="income">Income</button>
+          <button type="button" class="seg-btn" data-tx-type="transfer">Transfer</button>
+        </div>
+        <input type="hidden" id="tx-type" value="expense" />
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="tx-amount">Amount</label>
+            <input type="number" id="tx-amount" class="form-control" step="0.01" min="0.01" required placeholder="0.00" />
+          </div>
+          <div class="form-group">
+            <label for="tx-date">Date</label>
+            <input type="date" id="tx-date" class="form-control" required />
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="tx-merchant">Merchant / Payee</label>
+            <input type="text" id="tx-merchant" class="form-control" placeholder="e.g., Zomato, Amazon, Salary" required />
+          </div>
+          <div class="form-group">
+            <label for="tx-category">Category <span id="tx-autocat-hint" class="badge badge-primary-soft hidden">Auto</span></label>
+            <select id="tx-category" class="form-control" required></select>
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="tx-account">Account</label>
+            <select id="tx-account" class="form-control" required></select>
+          </div>
+          <div class="form-group hidden" id="tx-to-account-group">
+            <label for="tx-to-account">Transfer To Account</label>
+            <select id="tx-to-account" class="form-control"></select>
+          </div>
+          <div class="form-group" id="tx-tags-group">
+            <label for="tx-tags">Tags (comma separated)</label>
+            <input type="text" id="tx-tags" class="form-control" placeholder="#family, #business" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="tx-description">Description</label>
+          <input type="text" id="tx-description" class="form-control" placeholder="Short summary of transaction" />
+        </div>
+
+        <div class="form-group">
+          <label for="tx-notes">Notes</label>
+          <textarea id="tx-notes" class="form-control" rows="2" placeholder="Optional private notes..."></textarea>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close-modal="modal-transaction">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Transaction</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Add / Edit Account -->
+  <div id="modal-account" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-account-title">
+    <div class="modal-dialog glass-card">
+      <div class="modal-header">
+        <h3 id="modal-account-title">Add Account</h3>
+        <button type="button" class="icon-btn modal-close" data-close-modal="modal-account" aria-label="Close">✕</button>
+      </div>
+      <form id="form-account" class="modal-body form-stack">
+        <input type="hidden" id="acc-id" />
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="acc-name">Account Name</label>
+            <input type="text" id="acc-name" class="form-control" required placeholder="e.g., HDFC Savings XXXX4321" />
+          </div>
+          <div class="form-group">
+            <label for="acc-type">Account Type</label>
+            <select id="acc-type" class="form-control" required>
+              <option value="savings">Savings Account</option>
+              <option value="current">Current Account</option>
+              <option value="cash">Cash</option>
+              <option value="wallet">Wallet</option>
+              <option value="credit_card">Credit Card</option>
+              <option value="loan">Loan</option>
+              <option value="investment">Investment Account</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="acc-bank">Bank / Provider</label>
+            <input type="text" id="acc-bank" class="form-control" placeholder="e.g., HDFC, ICICI, SBI, Cash" />
+          </div>
+          <div class="form-group">
+            <label for="acc-number">Last 4 Digits / Identifier</label>
+            <input type="text" id="acc-number" class="form-control" placeholder="e.g., XXXX4321" />
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="acc-opening-balance">Opening / Current Balance</label>
+            <input type="number" id="acc-opening-balance" class="form-control" step="0.01" required value="0" />
+          </div>
+          <div class="form-group">
+            <label for="acc-credit-limit">Credit Limit (if Credit Card)</label>
+            <input type="number" id="acc-credit-limit" class="form-control" step="0.01" min="0" value="0" />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close-modal="modal-account">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Account</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Merge Accounts -->
+  <div id="modal-merge-accounts" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-merge-acc-title">
+    <div class="modal-dialog glass-card modal-sm">
+      <div class="modal-header">
+        <h3 id="modal-merge-acc-title">Merge Accounts</h3>
+        <button type="button" class="icon-btn modal-close" data-close-modal="modal-merge-accounts" aria-label="Close">✕</button>
+      </div>
+      <form id="form-merge-accounts" class="modal-body form-stack">
+        <p class="text-sm text-muted">Move all transactions from Source Account into Target Account and remove the source.</p>
+        <div class="form-group">
+          <label for="merge-acc-source">Source Account (will be deleted)</label>
+          <select id="merge-acc-source" class="form-control" required></select>
+        </div>
+        <div class="form-group">
+          <label for="merge-acc-target">Target Account (will keep all data)</label>
+          <select id="merge-acc-target" class="form-control" required></select>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close-modal="modal-merge-accounts">Cancel</button>
+          <button type="submit" class="btn btn-primary">Merge Accounts</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Add / Edit Category -->
+  <div id="modal-category" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-cat-title">
+    <div class="modal-dialog glass-card modal-sm">
+      <div class="modal-header">
+        <h3 id="modal-cat-title">Add Category</h3>
+        <button type="button" class="icon-btn modal-close" data-close-modal="modal-category" aria-label="Close">✕</button>
+      </div>
+      <form id="form-category" class="modal-body form-stack">
+        <input type="hidden" id="cat-id" />
+        <div class="form-group">
+          <label for="cat-name">Category Name</label>
+          <input type="text" id="cat-name" class="form-control" required placeholder="e.g., Groceries" />
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="cat-icon">Icon (Emoji)</label>
+            <input type="text" id="cat-icon" class="form-control" value="🏷️" maxlength="4" required />
+          </div>
+          <div class="form-group">
+            <label for="cat-color">Accent Color</label>
+            <input type="color" id="cat-color" class="form-control form-color" value="#2563eb" />
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="cat-type">Category Type</label>
+            <select id="cat-type" class="form-control">
+              <option value="expense">Expense</option>
+              <option value="income">Income</option>
+              <option value="both">Both</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="cat-budget">Default Monthly Budget</label>
+            <input type="number" id="cat-budget" class="form-control" min="0" step="0.01" value="0" />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close-modal="modal-category">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Category</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Merge Categories -->
+  <div id="modal-merge-categories" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-merge-cat-title">
+    <div class="modal-dialog glass-card modal-sm">
+      <div class="modal-header">
+        <h3 id="modal-merge-cat-title">Merge Categories</h3>
+        <button type="button" class="icon-btn modal-close" data-close-modal="modal-merge-categories" aria-label="Close">✕</button>
+      </div>
+      <form id="form-merge-categories" class="modal-body form-stack">
+        <p class="text-sm text-muted">Reassign all transactions and budgets from Source Category into Target Category.</p>
+        <div class="form-group">
+          <label for="merge-cat-source">Source Category</label>
+          <select id="merge-cat-source" class="form-control" required></select>
+        </div>
+        <div class="form-group">
+          <label for="merge-cat-target">Target Category</label>
+          <select id="merge-cat-target" class="form-control" required></select>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close-modal="modal-merge-categories">Cancel</button>
+          <button type="submit" class="btn btn-primary">Merge Categories</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Add / Edit Budget -->
+  <div id="modal-budget" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-budget-title">
+    <div class="modal-dialog glass-card modal-sm">
+      <div class="modal-header">
+        <h3 id="modal-budget-title">Create Budget</h3>
+        <button type="button" class="icon-btn modal-close" data-close-modal="modal-budget" aria-label="Close">✕</button>
+      </div>
+      <form id="form-budget" class="modal-body form-stack">
+        <input type="hidden" id="budget-id" />
+        <div class="form-group">
+          <label for="budget-scope">Budget Type</label>
+          <select id="budget-scope" class="form-control">
+            <option value="monthly-overall">Overall Monthly Budget</option>
+            <option value="category">Category Budget</option>
+            <option value="custom">Custom Period Budget</option>
+          </select>
+        </div>
+        <div class="form-group" id="budget-category-group">
+          <label for="budget-category">Category</label>
+          <select id="budget-category" class="form-control"></select>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="budget-amount">Budget Limit</label>
+            <input type="number" id="budget-amount" class="form-control" min="1" step="0.01" required />
+          </div>
+          <div class="form-group">
+            <label for="budget-alert-pct">Alert Threshold (%)</label>
+            <input type="number" id="budget-alert-pct" class="form-control" min="10" max="100" value="80" />
+          </div>
+        </div>
+        <div class="form-row-2 hidden" id="budget-custom-dates">
+          <div class="form-group">
+            <label for="budget-start-date">Start Date</label>
+            <input type="date" id="budget-start-date" class="form-control" />
+          </div>
+          <div class="form-group">
+            <label for="budget-end-date">End Date</label>
+            <input type="date" id="budget-end-date" class="form-control" />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close-modal="modal-budget">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Budget</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Add / Edit Subscription -->
+  <div id="modal-subscription" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-sub-title">
+    <div class="modal-dialog glass-card modal-sm">
+      <div class="modal-header">
+        <h3 id="modal-sub-title">Add Subscription</h3>
+        <button type="button" class="icon-btn modal-close" data-close-modal="modal-subscription" aria-label="Close">✕</button>
+      </div>
+      <form id="form-subscription" class="modal-body form-stack">
+        <input type="hidden" id="sub-id" />
+        <div class="form-group">
+          <label for="sub-name">Service Name</label>
+          <input type="text" id="sub-name" class="form-control" required placeholder="e.g., Netflix, Spotify, Prime Video" />
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="sub-amount">Amount</label>
+            <input type="number" id="sub-amount" class="form-control" min="1" step="0.01" required />
+          </div>
+          <div class="form-group">
+            <label for="sub-cycle">Billing Cycle</label>
+            <select id="sub-cycle" class="form-control">
+              <option value="monthly">Monthly</option>
+              <option value="yearly">Yearly</option>
+              <option value="quarterly">Quarterly</option>
+              <option value="weekly">Weekly</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="sub-next-date">Next Renewal Date</label>
+            <input type="date" id="sub-next-date" class="form-control" required />
+          </div>
+          <div class="form-group">
+            <label for="sub-account">Payment Account</label>
+            <select id="sub-account" class="form-control"></select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close-modal="modal-subscription">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Subscription</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Add / Edit Goal -->
+  <div id="modal-goal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-goal-title">
+    <div class="modal-dialog glass-card modal-sm">
+      <div class="modal-header">
+        <h3 id="modal-goal-title">Add Financial Goal</h3>
+        <button type="button" class="icon-btn modal-close" data-close-modal="modal-goal" aria-label="Close">✕</button>
+      </div>
+      <form id="form-goal" class="modal-body form-stack">
+        <input type="hidden" id="goal-id" />
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="goal-name">Goal Name</label>
+            <input type="text" id="goal-name" class="form-control" required placeholder="e.g., Emergency Fund" />
+          </div>
+          <div class="form-group">
+            <label for="goal-icon">Icon</label>
+            <input type="text" id="goal-icon" class="form-control" value="🎯" maxlength="4" />
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="goal-target">Target Amount</label>
+            <input type="number" id="goal-target" class="form-control" min="1" step="0.01" required />
+          </div>
+          <div class="form-group">
+            <label for="goal-current">Current Saved</label>
+            <input type="number" id="goal-current" class="form-control" min="0" step="0.01" value="0" />
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="goal-monthly">Monthly Contribution</label>
+            <input type="number" id="goal-monthly" class="form-control" min="0" step="0.01" value="0" />
+          </div>
+          <div class="form-group">
+            <label for="goal-target-date">Target Date</label>
+            <input type="date" id="goal-target-date" class="form-control" />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close-modal="modal-goal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Goal</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Add / Edit Net Worth Asset or Liability -->
+  <div id="modal-networth-item" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-nw-title">
+    <div class="modal-dialog glass-card modal-sm">
+      <div class="modal-header">
+        <h3 id="modal-nw-title">Add Asset / Liability</h3>
+        <button type="button" class="icon-btn modal-close" data-close-modal="modal-networth-item" aria-label="Close">✕</button>
+      </div>
+      <form id="form-networth-item" class="modal-body form-stack">
+        <input type="hidden" id="nw-id" />
+        <input type="hidden" id="nw-kind" value="asset" />
+        <div class="form-group">
+          <label for="nw-name">Item Name</label>
+          <input type="text" id="nw-name" class="form-control" required placeholder="e.g., Fixed Deposit, Home Loan" />
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="nw-category">Category</label>
+            <select id="nw-category" class="form-control">
+              <option value="Fixed Deposit">Fixed Deposit</option>
+              <option value="Investments">Investments / Mutual Funds</option>
+              <option value="Cash & Savings">Cash &amp; Savings</option>
+              <option value="Property">Property / Real Estate</option>
+              <option value="Loan">Loan</option>
+              <option value="EMI">EMI Obligation</option>
+              <option value="Credit Card">Credit Card</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="nw-amount">Current Value</label>
+            <input type="number" id="nw-amount" class="form-control" min="0" step="0.01" required />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close-modal="modal-networth-item">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Item</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Privacy-First SMS Permission Consent Dialog -->
+  <div id="modal-sms-consent" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-consent-title">
+    <div class="modal-dialog glass-card">
+      <div class="modal-header">
+        <h3 id="modal-consent-title">🛡️ Your Financial Data Stays On Your Device</h3>
+        <button type="button" class="icon-btn modal-close" data-close-modal="modal-sms-consent" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body form-stack">
+        <p>
+          This application can process bank transaction SMS messages locally on your device to:
+        </p>
+        <ul class="consent-list">
+          <li>Track expenses</li>
+          <li>Track income</li>
+          <li>Track account balances</li>
+          <li>Update budgets</li>
+          <li>Generate analytics</li>
+          <li>Generate insights</li>
+        </ul>
+        <div class="privacy-guarantee-box">
+          <p><strong>Your SMS data never leaves your device.</strong></p>
+          <ul>
+            <li>No SMS content is uploaded.</li>
+            <li>No cloud services are used.</li>
+            <li>No advertising systems are used.</li>
+            <li>No analytics systems are used.</li>
+            <li>No financial data is shared with any person or organization.</li>
+            <li>All processing happens entirely on your device.</li>
+          </ul>
+        </div>
+        <div class="modal-footer">
+          <a href="privacy.html" class="btn btn-ghost">Learn More</a>
+          <button type="button" id="btn-consent-decline" class="btn btn-outline">Decline</button>
+          <button type="button" id="btn-consent-accept" class="btn btn-primary">Accept &amp; Enable Local Processing</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Import Wizard Preview & Validation -->
+  <div id="modal-import-wizard" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-import-title">
+    <div class="modal-dialog glass-card modal-lg">
+      <div class="modal-header">
+        <h3 id="modal-import-title">Import Wizard &amp; Validation Preview</h3>
+        <button type="button" class="icon-btn modal-close" data-close-modal="modal-import-wizard" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body form-stack">
+        <div id="import-validation-summary" class="kpi-grid kpi-grid-3"></div>
+        <div id="import-errors-box" class="alert alert-warning hidden"></div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label>Import Strategy</label>
+            <div class="radio-row">
+              <label><input type="radio" name="import-mode" value="merge" checked /> Merge with Existing Data (Skip Duplicates)</label>
+              <label><input type="radio" name="import-mode" value="replace" /> Replace Target Store Data</label>
+            </div>
+          </div>
+        </div>
+        <div id="import-preview-table" class="table-responsive import-preview-scroll"></div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close-modal="modal-import-wizard">Cancel</button>
+          <button type="button" id="btn-confirm-import" class="btn btn-primary">Confirm Offline Import</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Auto-Categorization Rule -->
+  <div id="modal-rule" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-rule-title">
+    <div class="modal-dialog glass-card modal-sm">
+      <div class="modal-header">
+        <h3 id="modal-rule-title">Add Categorization Rule</h3>
+        <button type="button" class="icon-btn modal-close" data-close-modal="modal-rule" aria-label="Close">✕</button>
+      </div>
+      <form id="form-rule" class="modal-body form-stack">
+        <div class="form-group">
+          <label for="rule-keyword">Merchant or Keyword</label>
+          <input type="text" id="rule-keyword" class="form-control" required placeholder="e.g., Zomato, Uber, Netflix" />
+        </div>
+        <div class="form-group">
+          <label for="rule-category">Assign Category</label>
+          <select id="rule-category" class="form-control" required></select>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close-modal="modal-rule">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Rule</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Accessible Toast Notification Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Service Worker Registration (Offline PWA Caching) -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./service-worker.js').catch((err) => {
+          console.warn('Service Worker registration skipped:', err.message);
+        });
+      });
+    }
+  </script>
+</body>
+</html>
