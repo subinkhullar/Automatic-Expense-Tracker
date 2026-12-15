@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="system">
+<head>
+  <!-- ========================================================================
+       AUTOMATIC EXPENSE TRACKER BY SUBIN KHULLAR
+       File: help.html
+       Purpose: Dedicated Help Center & Offline User Documentation.
+                Includes instant local search, collapsible documentation
+                sections, quick-jump topic navigation, and FAQ.
+       (C) Copyright 2026 Subin Khullar. All rights reserved.
+       ==================================================================== -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+
+  <title>Help Center — AUTOMATIC EXPENSE TRACKER BY SUBIN KHULLAR</title>
+  <meta name="description" content="Complete offline user guide, documentation, and FAQs for Automatic Expense Tracker by Subin Khullar." />
+  <meta name="author" content="Subin Khullar" />
+  <meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#2563eb" media="(prefers-color-scheme: light)" />
+
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%232563eb'/%3E%3Cstop offset='100%25' stop-color='%230ea5e9'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M18 22h28a4 4 0 0 1 4 4v16a4 4 0 0 1-4 4H18a4 4 0 0 1-4-4V26a4 4 0 0 1 4-4zm22 10a3 3 0 1 0 0 6 3 3 0 0 0 0-6z' fill='%23ffffff'/%3E%3Cpath d='M20 18h22v4H20z' fill='%23bfdbfe'/%3E%3C/svg%3E" />
+
+  <!-- Shared Design System & Help Center Controller -->
+  <link rel="stylesheet" href="styles.css" />
+  <script src="db.js" defer></script>
+  <script src="help.js" defer></script>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <!-- Local PIN Lock Overlay -->
+  <div id="pin-lock-overlay" class="pin-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="pin-lock-title">
+    <div class="pin-card glass-card">
+      <div class="pin-brand-icon" aria-hidden="true">🔒</div>
+      <h2 id="pin-lock-title">App Locked</h2>
+      <p class="text-muted">AUTOMATIC EXPENSE TRACKER BY SUBIN KHULLAR</p>
+      <p class="pin-subtitle">Enter your local passcode to access the Help Center.</p>
+      <input type="password" id="pin-unlock-input" class="form-control pin-input" inputmode="numeric" maxlength="8" placeholder="Enter PIN" aria-label="Enter PIN passcode" autocomplete="off" />
+      <p id="pin-error-msg" class="form-error hidden" role="alert">Incorrect PIN. Please try again.</p>
+      <button type="button" id="btn-pin-unlock" class="btn btn-primary btn-block">Unlock Vault</button>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <div id="sidebar-backdrop" class="sidebar-backdrop hidden" aria-hidden="true"></div>
+
+    <!-- Shared Navigation Sidebar -->
+    <aside id="app-sidebar" class="sidebar" aria-label="Primary navigation">
+      <div class="sidebar-brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 40 40" width="36" height="36" fill="none">
+            <rect width="40" height="40" rx="12" fill="url(#brandGradHelp)" />
+            <path d="M11 15h18a2.5 2.5 0 0 1 2.5 2.5v10A2.5 2.5 0 0 1 29 30H11a2.5 2.5 0 0 1-2.5-2.5v-10A2.5 2.5 0 0 1 11 15zm13.5 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4z" fill="#fff"/>
+            <path d="M12.5 11.5h14V14h-14z" fill="#bfdbfe"/>
+            <defs>
+              <linearGradient id="brandGradHelp" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#2563eb"/>
+                <stop offset="1" stop-color="#0ea5e9"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">AUTOMATIC EXPENSE TRACKER</span>
+          <span class="brand-subtitle">BY SUBIN KHULLAR</span>
+        </div>
+        <button type="button" id="sidebar-close-btn" class="icon-btn mobile-only" aria-label="Close navigation menu">✕</button>
+      </div>
+
+      <a href="profile.html" class="sidebar-profile-card">
+        <img id="sidebar-user-avatar" class="avatar-sm" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%232563eb'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-family='system-ui,sans-serif' font-size='26' font-weight='700' fill='%23ffffff'%3ESK%3C/text%3E%3C/svg%3E" alt="User profile photo" />
+        <div class="sidebar-profile-info">
+          <span id="sidebar-user-name" class="profile-name">Subin Khullar</span>
+          <span class="profile-status"><span class="status-dot online"></span> 100% Offline Vault</span>
+        </div>
+      </a>
+
+      <nav class="sidebar-nav" aria-label="Application pages">
+        <div class="nav-group">
+          <span class="nav-group-label">Workspace</span>
+          <a href="index.html" class="nav-item">
+            <span class="nav-icon" aria-hidden="true">📊</span>
+            <span class="nav-label">Back to Dashboard</span>
+          </a>
+          <a href="index.html#transactions" class="nav-item">
+            <span class="nav-icon" aria-hidden="true">💳</span>
+            <span class="nav-label">Transactions</span>
+          </a>
+          <a href="index.html#live-sms" class="nav-item">
+            <span class="nav-icon" aria-hidden="true">📩</span>
+            <span class="nav-label">Live SMS &amp; Import</span>
+          </a>
+        </div>
+
+        <div class="nav-group">
+          <span class="nav-group-label">Identity &amp; Trust</span>
+          <a href="profile.html" class="nav-item">
+            <span class="nav-icon" aria-hidden="true">👤</span>
+            <span class="nav-label">User Profile</span>
+          </a>
+          <a href="privacy.html" class="nav-item">
+            <span class="nav-icon" aria-hidden="true">🛡️</span>
+            <span class="nav-label">Privacy &amp; Permissions</span>
+          </a>
+          <a href="help.html" class="nav-item active" aria-current="page">
+            <span class="nav-icon" aria-hidden="true">❓</span>
+            <span class="nav-label">Help Center</span>
+          </a>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer-badge">
+        <span class="badge badge-primary-soft">📘 Offline Documentation</span>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="workspace">
+      <header class="top-bar" role="banner">
+        <div class="top-bar-left">
+          <button type="button" id="sidebar-toggle" class="icon-btn" aria-label="Toggle navigation menu">☰</button>
+          <div class="view-heading">
+            <h1>Help Center &amp; Documentation</h1>
+            <span class="view-subtitle">Everything you need to master your offline personal finance suite</span>
+          </div>
+        </div>
+        <div class="top-bar-right">
+          <button type="button" id="btn-theme-toggle" class="icon-btn" title="Switch Theme" aria-label="Toggle color theme">🌓</button>
+          <a href="index.html" class="btn btn-primary btn-sm">← Dashboard</a>
+        </div>
+      </header>
+
+      <main id="main-content" class="main-content" tabindex="-1">
+
+        <!-- Search & Controls Hero -->
+        <section class="hero-welcome-card glass-card" aria-label="Search Documentation">
+          <div class="hero-welcome-left" style="width:100%;">
+            <span class="badge badge-primary-soft">📚 Complete Offline Manual</span>
+            <h2 class="greeting-title">How can we help you today?</h2>
+            <p class="greeting-subtitle">
+              Search guides for Getting Started, Live SMS Extraction, Budgets, Reports, PDF Exports, Backup &amp; Restore, and Privacy.
+            </p>
+            <div class="help-search-bar">
+              <div class="search-box search-box-lg">
+                <span class="search-icon" aria-hidden="true">🔍</span>
+                <input type="search" id="help-search-input" class="search-input" placeholder="Search documentation (e.g., CSV, SMS, budget, PDF, backup, PIN, net worth)..." aria-label="Search Help Center articles" />
+              </div>
+              <button type="button" id="btn-help-clear-search" class="btn btn-outline btn-sm hidden">Clear</button>
+              <button type="button" id="btn-help-expand-all" class="btn btn-secondary btn-sm">Expand All</button>
+              <button type="button" id="btn-help-collapse-all" class="btn btn-outline btn-sm">Collapse All</button>
+            </div>
+            <p id="help-search-count" class="text-xs text-muted mt-sm">Showing all 13 documentation sections</p>
+          </div>
+        </section>
+
+        <!-- Documentation 2-Column Layout: Sticky TOC + Collapsible Guides -->
+        <div class="help-layout">
+          <aside class="card glass-card help-toc-card" aria-label="Documentation topics">
+            <h3>Topics</h3>
+            <nav id="help-toc-nav" class="help-toc-nav">
+              <a href="#sec-getting-started" class="toc-link">🚀 Getting Started</a>
+              <a href="#sec-transactions" class="toc-link">💳 Transactions</a>
+              <a href="#sec-accounts" class="toc-link">🏦 Accounts</a>
+              <a href="#sec-budgets" class="toc-link">🎯 Budgets</a>
+              <a href="#sec-categories" class="toc-link">🏷️ Categories</a>
+              <a href="#sec-reports" class="toc-link">📄 Reports</a>
+              <a href="#sec-analytics" class="toc-link">🧠 Analytics</a>
+              <a href="#sec-goals" class="toc-link">🏆 Goals</a>
+              <a href="#sec-importing" class="toc-link">📥 Importing Data</a>
+              <a href="#sec-exporting" class="toc-link">📤 Exporting Data</a>
+              <a href="#sec-backup" class="toc-link">💾 Backup &amp; Restore</a>
+              <a href="#sec-privacy" class="toc-link">🛡️ Privacy</a>
+              <a href="#sec-faq" class="toc-link">💬 Frequently Asked Questions</a>
+            </nav>
+          </aside>
+
+          <div id="help-sections-container" class="help-sections-stack">
+
+            <!-- 1. Getting Started -->
+            <article id="sec-getting-started" class="card glass-card help-section" data-help-topic="getting started install pwa offline onboarding demo">
+              <details class="help-accordion" open>
+                <summary class="help-summary">
+                  <span class="help-summary-title">🚀 1. Getting Started</span>
+                  <span class="help-chevron" aria-hidden="true">▾</span>
+                </summary>
+                <div class="help-body">
+                  <p>
+                    <strong>AUTOMATIC EXPENSE TRACKER BY SUBIN KHULLAR</strong> works immediately without creating an account, password, or cloud profile. All data is saved automatically inside your browser's local <strong>IndexedDB</strong> vault.
+                  </p>
+                  <ul>
+                    <li><strong>Quick Explore:</strong> Click <em>Load Sample FinTech Data</em> on the Dashboard welcome banner to explore realistic accounts, transactions, budgets, subscriptions, and analytics immediately.</li>
+                    <li><strong>Install as an App (PWA):</strong> Click <em>Install App</em> in the top bar (or use your browser's <em>Add to Home Screen / Install</em> option). Once installed, the Service Worker caches all assets so you can launch and use the app with zero internet connectivity.</li>
+                    <li><strong>Personalize:</strong> Open <a href="profile.html">User Profile</a> to set your name, profile photo, preferred currency, and financial year start month.</li>
+                  </ul>
+                </div>
+              </details>
+            </article>
+
+            <!-- 2. Transactions -->
+            <article id="sec-transactions" class="card glass-card help-section" data-help-topic="transactions expense income transfer duplicate search filter sort sms auto categorize">
+              <details class="help-accordion" open>
+                <summary class="help-summary">
+                  <span class="help-summary-title">💳 2. Transactions &amp; Live SMS Extraction</span>
+                  <span class="help-chevron" aria-hidden="true">▾</span>
+                </summary>
+                <div class="help-body">
+                  <p>Track three core transaction types: <strong>Expense</strong>, <strong>Income</strong>, and <strong>Transfer</strong> (between two of your own accounts).</p>
+                  <ul>
+                    <li><strong>Add / Edit / Duplicate / Delete:</strong> Click <em>+ Add Transaction</em> anywhere in the app. Use the action buttons on any row to Edit, Duplicate (great for recurring manual entries), or Delete.</li>
+                    <li><strong>Auto-Categorization &amp; Learning:</strong> Typing a merchant like <em>Zomato</em>, <em>Swiggy</em>, <em>Amazon</em>, <em>Uber</em>, or <em>Netflix</em> automatically assigns the right category. If you manually change a category for a merchant, the local learning engine remembers your preference for future entries and SMS scans.</li>
+                    <li><strong>Live SMS Tracking:</strong> In Android WebView / Capacitor / Cordova containers with user consent, or by pasting bank/UPI SMS messages in Browser Mode under <em>Live SMS &amp; Import</em>, the local parser extracts Amount, Debit/Credit, Merchant, Bank, Masked Account Number, Running Balance, and UPI/Txn Reference.</li>
+                  </ul>
+                </div>
+              </details>
+            </article>
+
+            <!-- 3. Accounts -->
+            <article id="sec-accounts" class="card glass-card help-section" data-help-topic="accounts balance credit card savings current wallet loan investment merge bank recognition">
+              <details class="help-accordion">
+                <summary class="help-summary">
+                  <span class="help-summary-title">🏦 3. Accounts &amp; Automatic Balance Engine</span>
+                  <span class="help-chevron" aria-hidden="true">▾</span>
+                </summary>
+                <div class="help-body">
+                  <p>Manage Savings Accounts, Current Accounts, Cash, Wallets, Credit Cards, Loans, and Investment Accounts in one unified view.</p>
+                  <ul>
+                    <li><strong>Automatic Running Balances:</strong> Every new manual, imported, or SMS-extracted transaction updates the corresponding account's credits, debits, current balance, and available credit limit automatically.</li>
+                    <li><strong>Auto Bank Recognition:</strong> When SMS messages contain masked numbers like <code>HDFC XXXX4321</code> or <code>ICICI XXXX9876</code>, the engine creates or matches that account automatically.</li>
+                    <li><strong>Rename &amp; Merge:</strong> Rename accounts anytime or use <em>Merge Accounts</em> to combine duplicate imported/SMS accounts without losing transaction history.</li>
+                  </ul>
+                </div>
+              </details>
+            </article>
+
+            <!-- 4. Budgets -->
+            <article id="sec-budgets" class="card glass-card help-section" data-help-topic="budgets monthly category custom period alerts overspending green amber red">
+              <details class="help-accordion">
+                <summary class="help-summary">
+                  <span class="help-summary-title">🎯 4. Budgets &amp; Overspending Alerts</span>
+                  <span class="help-chevron" aria-hidden="true">▾</span>
+                </summary>
+                <div class="help-body">
+                  <p>Create an <strong>Overall Monthly Budget</strong>, per-<strong>Category Budgets</strong>, or <strong>Custom Period Budgets</strong> (e.g., for a specific trip or event).</p>
+                  <ul>
+                    <li><strong>Visual Status Colors:</strong> Progress bars automatically turn <strong class="text-success">Green</strong> (&lt; alert threshold), <strong class="text-warning">Amber</strong> (approaching limit, e.g., 80%–99%), and <strong class="text-danger">Red</strong> (100%+ overspent).</li>
+                    <li><strong>Real-Time Updates:</strong> Adding or importing transactions immediately recalculates budget utilization and triggers dashboard/budget alerts.</li>
+                  </ul>
+                </div>
+              </details>
+            </article>
+
+            <!-- 5. Categories -->
+            <article id="sec-categories" class="card glass-card help-section" data-help-topic="categories tags icon color merge rules default">
+              <details class="help-accordion">
+                <summary class="help-summary">
+                  <span class="help-summary-title">🏷️ 5. Categories &amp; #Tags</span>
+                  <span class="help-chevron" aria-hidden="true">▾</span>
+                </summary>
+                <div class="help-body">
+                  <p>Ships with 14 default categories: Food, Shopping, Travel, Transportation, EMI, Rent, Bills, Utilities, Medical, Education, Entertainment, Subscription, Salary, Investment, and Miscellaneous.</p>
+                  <ul>
+                    <li><strong>Customize:</strong> Add new categories with custom emoji icons, accent colors, and default monthly budgets, or rename/delete existing ones.</li>
+                    <li><strong>Merge Categories:</strong> Clean up old categories by merging all historical transactions and budgets from a source category into a target category.</li>
+                    <li><strong>Tags Module:</strong> Attach cross-cutting tags such as <code>#family</code>, <code>#business</code>, <code>#vacation</code>, <code>#medical</code>, or <code>#education</code> to filter transactions and analytics independently of categories.</li>
+                  </ul>
+                </div>
+              </details>
+            </article>
+
+            <!-- 6. Reports -->
+            <article id="sec-reports" class="card glass-card help-section" data-help-topic="reports daily weekly monthly quarterly yearly pdf jspdf summary">
+              <details class="help-accordion">
+                <summary class="help-summary">
+                  <span class="help-summary-title">📄 6. Financial Reports &amp; PDF Generation</span>
+                  <span class="help-chevron" aria-hidden="true">▾</span>
+                </summary>
+                <div class="help-body">
+                  <p>Generate comprehensive Daily, Weekly, Monthly, Quarterly, Yearly, or Custom Date Range financial statements.</p>
+                  <ul>
+                    <li><strong>Included Sections:</strong> Income Summary, Expense Summary, Category Breakdown, Savings Overview, Budget Performance, Top Merchants, Net Worth Snapshot, Financial Health Score, and Smart Insights.</li>
+                    <li><strong>100% Local PDF Export:</strong> Click <em>Export PDF</em> to render a branded multi-section report locally in your browser using <strong>jsPDF</strong>, complete with your User Name, Profile Photo, and Copyright footer.</li>
+                  </ul>
+                </div>
+              </details>
+            </article>
+
+            <!-- 7. Analytics -->
+            <article id="sec-analytics" class="card glass-card help-section" data-help-topic="analytics charts comparison heatmap forecast net worth financial health score merchants insights">
+              <details class="help-accordion">
+                <summary class="help-summary">
+                  <span class="help-summary-title">🧠 7. Analytics, Heatmaps, Forecasting &amp; Health Score</span>
+                  <span class="help-chevron" aria-hidden="true">▾</span>
+                </summary>
+                <div class="help-body">
+                  <ul>
+                    <li><strong>Month Comparison Engine:</strong> Compare the current month against the Previous Month, Same Month Last Year, and your Historical Monthly Average.</li>
+                    <li><strong>Financial Health Score (0–100):</strong> Calculated locally from 5 weighted pillars: Savings Rate, Debt-to-Asset Ratio, Budget Discipline, Emergency Fund Coverage, and Subscription Burden (rated Poor, Fair, Good, or Excellent).</li>
+                    <li><strong>GitHub-Style Heatmap:</strong> Inspect daily spending intensity or transaction frequency across all 365 days of the year.</li>
+                    <li><strong>Forecasting &amp; Calendar:</strong> View projected month-end balance, cash flow forecasts, and a Day/Week/Month Financial Calendar showing past transactions alongside upcoming EMIs and subscription renewals.</li>
+                  </ul>
+                </div>
+              </details>
+            </article>
+
+            <!-- 8. Goals -->
+            <article id="sec-goals" class="card glass-card help-section" data-help-topic="goals emergency fund vacation home vehicle contribution forecast">
+              <details class="help-accordion">
+                <summary class="help-summary">
+                  <span class="help-summary-title">🏆 8. Financial Goals &amp; Subscriptions</span>
+                  <span class="help-chevron" aria-hidden="true">▾</span>
+                </summary>
+                <div class="help-body">
+                  <ul>
+                    <li><strong>Financial Goals:</strong> Track Emergency Funds, Vacations, Home Purchases, or Vehicles. Enter your monthly contribution to calculate a live estimated completion date.</li>
+                    <li><strong>Subscription Tracker:</strong> Monitor recurring services (Netflix, Spotify, Prime Video, YouTube Premium), view annualized costs, and receive <em>Due Soon</em> reminders before renewal dates.</li>
+                  </ul>
+                </div>
+              </details>
+            </article>
+
+            <!-- 9. Importing Data -->
+            <article id="sec-importing" class="card glass-card help-section" data-help-topic="import csv json xml sms backup bank statement pdf ocr duplicate preview">
+              <details class="help-accordion">
+                <summary class="help-summary">
+                  <span class="help-summary-title">📥 9. Importing Data, SMS Backups &amp; Statements</span>
+                  <span class="help-chevron" aria-hidden="true">▾</span>
+                </summary>
+                <div class="help-body">
+                  <p>Open <strong>Live SMS &amp; Import</strong> from the sidebar to run the offline Import Wizard.</p>
+                  <ul>
+                    <li><strong>Supported Formats:</strong> CSV and JSON for Transactions, Categories, Budgets, Accounts, Goals, and Tags; XML/CSV/JSON for SMS Backup &amp; Restore files; CSV/JSON/PDF text extraction for Bank, Credit Card, UPI, and Wallet statements.</li>
+                    <li><strong>Standard CSV Columns:</strong> <code>Date,Amount,Category,Merchant,Account,Notes</code> (optional <code>Type</code>, <code>Tags</code>, <code>Description</code>).</li>
+                    <li><strong>Safety Preview:</strong> Every file is validated offline before saving, highlighting parsing errors and automatically detecting duplicates so you can choose <em>Merge</em> or <em>Replace</em>.</li>
+                  </ul>
+                </div>
+              </details>
+            </article>
+
+            <!-- 10. Exporting Data -->
+            <article id="sec-exporting" class="card glass-card help-section" data-help-topic="export csv json pdf filtered range database">
+              <details class="help-accordion">
+                <summary class="help-summary">
+                  <span class="help-summary-title">📤 10. Exporting Data (CSV, JSON &amp; PDF)</span>
+                  <span class="help-chevron" aria-hidden="true">▾</span>
+                </summary>
+                <div class="help-body">
+                  <p>You own 100% of your financial records. Export seamlessly in multiple formats:</p>
+                  <ul>
+                    <li><strong>Transactions View:</strong> Export currently filtered results or the complete ledger as CSV or JSON.</li>
+                    <li><strong>Reports View:</strong> Export formatted summaries for a selected date range, category, account, or entire database in PDF, CSV, or JSON.</li>
+                    <li><strong>Privacy Center:</strong> Export a complete database JSON snapshot anytime.</li>
+                  </ul>
+                </div>
+              </details>
+            </article>
+
+            <!-- 11. Backup & Restore -->
+            <article id="sec-backup" class="card glass-card help-section" data-help-topic="backup restore json zip metadata version validation reset">
+              <details class="help-accordion">
+                <summary class="help-summary">
+                  <span class="help-summary-title">💾 11. Backup &amp; Restore</span>
+                  <span class="help-chevron" aria-hidden="true">▾</span>
+                </summary>
+                <div class="help-body">
+                  <p>Because your data is stored strictly on-device with no cloud sync, regular local backups are strongly recommended.</p>
+                  <ul>
+                    <li><strong>Full Backup:</strong> Go to <em>Settings &amp; Backup</em> or <a href="privacy.html">Privacy Center</a> to download a complete JSON backup containing version number, creation timestamp, record counts, profile photo, and all IndexedDB stores.</li>
+                    <li><strong>Multi-File Bundle:</strong> Use <em>Export Multi-File Bundle</em> to download clean individual store files ready for archiving in a ZIP folder.</li>
+                    <li><strong>Restore:</strong> Select any valid backup JSON file to validate its schema version and restore your entire workspace offline.</li>
+                  </ul>
+                </div>
+              </details>
+            </article>
+
+            <!-- 12. Privacy -->
+            <article id="sec-privacy" class="card glass-card help-section" data-help-topic="privacy security pin lock permissions transparency indexeddb zero cloud">
+              <details class="help-accordion">
+                <summary class="help-summary">
+                  <span class="help-summary-title">🛡️ 12. Privacy, Security &amp; Permissions</span>
+                  <span class="help-chevron" aria-hidden="true">▾</span>
+                </summary>
+                <div class="help-body">
+                  <p>
+                    This app contains <strong>zero servers, zero cloud sync, zero ads, zero telemetry, and zero third-party trackers</strong>.
+                  </p>
+                  <ul>
+                    <li><strong>PIN Lock:</strong> Enable a 4–8 digit local passcode under <em>Settings &amp; Backup</em> to lock your financial vault on shared devices.</li>
+                    <li><strong>Permissions &amp; Consent:</strong> Visit the <a href="privacy.html">Privacy &amp; Transparency Center</a> to inspect storage usage, review processed SMS counts, grant or revoke SMS consent, or permanently wipe all local data.</li>
+                  </ul>
+                </div>
+              </details>
+            </article>
+
+            <!-- 13. Frequently Asked Questions -->
+            <article id="sec-faq" class="card glass-card help-section" data-help-topic="faq questions offline sms browser clearing cache moving device">
+              <details class="help-accordion" open>
+                <summary class="help-summary">
+                  <span class="help-summary-title">💬 13. Frequently Asked Questions (FAQ)</span>
+                  <span class="help-chevron" aria-hidden="true">▾</span>
+                </summary>
+                <div class="help-body faq-list">
+                  <div class="faq-item">
+                    <h4>Does this app require an internet connection or login?</h4>
+                    <p>No. Once loaded or installed as a PWA, 100% of features—including charts, analytics, SMS extraction, CSV/JSON import, and PDF generation—work completely offline without any login.</p>
+                  </div>
+                  <div class="faq-item">
+                    <h4>Why does Live SMS Tracking show "Browser Limited Mode" on desktop or standard mobile browsers?</h4>
+                    <p>For security, standard web browsers cannot read a phone's SMS inbox directly. In Capacitor, Cordova, or Android WebView containers (when permitted), SMS reading works natively. In standard Browser/PWA mode, you can paste bank SMS messages directly or import SMS Backup XML/CSV/JSON files with full extraction parity.</p>
+                  </div>
+                  <div class="faq-item">
+                    <h4>How do I move my data to a new phone or computer?</h4>
+                    <p>Open <em>Settings &amp; Backup</em> → <em>Download Full Backup (JSON)</em>, transfer that file via USB, AirDrop, or local storage to your new device, and click <em>Restore Backup</em>.</p>
+                  </div>
+                  <div class="faq-item">
+                    <h4>Will clearing my browser's site data delete my transactions?</h4>
+                    <p>Yes—because nothing is stored on a remote server, clearing browser site data/IndexedDB erases your local vault. Enable <em>Persistent Storage</em> in the <a href="privacy.html">Privacy Center</a> and keep periodic JSON backups.</p>
+                  </div>
+                </div>
+              </details>
+            </article>
+
+            <div id="help-no-results" class="card glass-card hidden">
+              <p class="text-center text-muted">No documentation sections matched your search. Try keywords like <em>SMS</em>, <em>budget</em>, <em>PDF</em>, <em>CSV</em>, or <em>backup</em>.</p>
+            </div>
+
+          </div>
+        </div>
+
+      </main>
+
+      <!-- Global Branding & Copyright Footer -->
+      <footer id="app-footer" class="app-footer" role="contentinfo">
+        <div class="footer-content">
+          <div class="footer-brand">
+            <strong>AUTOMATIC EXPENSE TRACKER BY SUBIN KHULLAR</strong>
+            <span> • Offline Help Center &amp; Documentation</span>
+          </div>
+          <div class="footer-links">
+            <a href="index.html">Dashboard</a>
+            <a href="profile.html">User Profile</a>
+            <a href="privacy.html">Privacy Center</a>
+          </div>
+          <div class="footer-copyright">
+            (C) Copyright 2026 Subin Khullar. All rights reserved.
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./service-worker.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
